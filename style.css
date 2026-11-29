@@ -3663,3 +3663,153 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .profile-crop-modal .mb{padding:14px}
   .profile-crop-preview{width:min(230px,68vw);height:min(230px,68vw)}
 }
+
+/* ============================================================
+   LOGIN — teks bawah "SISTEM INTERNAL · PT RAJA PALMA · HR"
+   Dibuat lebih kecil dan halus (sebelumnya 10px, bobot 800, spasi lebar):
+   9px, bobot 600, spasi rapat, warna sedikit redup, dan turun baris rapi di layar sempit.
+   Ubah ukuran cukup lewat --rp-login-bottom-size.
+   ============================================================ */
+:root { --rp-login-bottom-size: 9px; }
+
+#login .login-bottom {
+  left: max(20px, env(safe-area-inset-left));
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: var(--rp-login-bottom-size);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+@media (max-width: 640px) {
+  #login .login-bottom { left: 16px; right: 16px; letter-spacing: .06em; }
+}
+@media (max-width: 340px) {
+  #login .login-bottom { justify-content: center; text-align: center; }
+}
+
+/* ============================================================
+   LOGIN — garis pemisah di atas "Nomor absen": satu gelombang penuh (satu puncak + satu lembah)
+   Tepi bawah blok judul bergelombang sekali, selebar kartu.
+   Warna mengikuti tema/palet (latar atas = latar .top, garis = var(--line)).
+   Ubah tinggi gelombang lewat --rp-wave-h.
+   ============================================================ */
+:root { --rp-wave-h: 18px; }
+@media (max-width: 480px) { :root { --rp-wave-h: 14px; } }
+
+/* Tepi bawah blok judul dipotong mengikuti gelombang. */
+#login .card .top {
+  border-bottom: 0 !important;
+  -webkit-mask:
+    linear-gradient(#000, #000) top left / 100% calc(100% - var(--rp-wave-h) + 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='18' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V9Q75 23 50 9Q25 -5 0 9Z'/%3E%3C/svg%3E") bottom left / 100% var(--rp-wave-h) no-repeat;
+  mask:
+    linear-gradient(#000, #000) top left / 100% calc(100% - var(--rp-wave-h) + 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='18' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V9Q75 23 50 9Q25 -5 0 9Z'/%3E%3C/svg%3E") bottom left / 100% var(--rp-wave-h) no-repeat;
+}
+
+/* Garis gelombangnya digambar di tepi atas .body (tidak ikut terpotong mask). */
+#login .card .body { position: relative; }
+#login .card .body::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rp-wave-h) * -1);
+  height: var(--rp-wave-h);
+  pointer-events: none;
+  background: var(--line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='18' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 9Q25 -5 50 9T100 9' fill='none' stroke='%23000' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top left / 100% var(--rp-wave-h) no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='18' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 9Q25 -5 50 9T100 9' fill='none' stroke='%23000' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top left / 100% var(--rp-wave-h) no-repeat;
+}
+
+/* ============================================================
+   LOGIN — transisi dari splash screen (gaya "hero" Flutter)
+   1. Kartu splash memudar, logo terbang & mengecil ke logo header login.
+   2. Header, kartu login, lalu isi kartu muncul berurutan (stagger).
+   --rp-t = pengali durasi (1 = normal, 3 = slow motion untuk uji coba).
+   ============================================================ */
+:root {
+  --rp-t: 1;
+  --rp-ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+/* --- Splash saat keluar --- */
+#rpSplashScreen.rp-exit {
+  background-color: transparent !important;
+  transition: background-color calc(520ms * var(--rp-t)) ease !important;
+}
+#rpSplashScreen.rp-exit .rp-splash-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: background-color calc(260ms * var(--rp-t)) ease,
+              border-color calc(260ms * var(--rp-t)) ease,
+              box-shadow calc(260ms * var(--rp-t)) ease;
+}
+#rpSplashScreen.rp-exit .rp-splash-title,
+#rpSplashScreen.rp-exit .rp-splash-subtitle,
+#rpSplashScreen.rp-exit .rp-loader {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity calc(240ms * var(--rp-t)) ease, transform calc(240ms * var(--rp-t)) ease;
+}
+#rpSplashScreen.rp-exit .rp-css-logo {
+  transform: translate(var(--hero-x, 0px), var(--hero-y, 0px)) scale(var(--hero-s, 1));
+  transition: transform calc(760ms * var(--rp-t)) var(--rp-ease);
+  will-change: transform;
+}
+#rpSplashScreen.rp-exit.rp-hidden {
+  transition: opacity calc(200ms * var(--rp-t)) ease, visibility calc(200ms * var(--rp-t)) ease !important;
+}
+
+/* --- Login masuk --- */
+@keyframes rpLoginFade  { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rpLoginRise  { from { opacity: 0; transform: translateY(28px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes rpLoginItem  { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+@keyframes rpLoginSlide { from { opacity: 0; transform: translateX(-10px) } to { opacity: 1; transform: none } }
+
+/* Logo header disembunyikan sampai logo splash mendarat tepat di atasnya. */
+#login.rp-login-enter .login-header-mark.rp-css-logo { opacity: 0 !important; }
+#login.rp-login-enter.rp-logo-landed .login-header-mark.rp-css-logo {
+  opacity: 1 !important;
+  transition: opacity calc(200ms * var(--rp-t)) ease;
+}
+
+#login.rp-login-enter .login-header {
+  animation: rpLoginFade calc(420ms * var(--rp-t)) ease calc(160ms * var(--rp-t)) backwards;
+}
+#login.rp-login-enter .login-header-title {
+  animation: rpLoginSlide calc(480ms * var(--rp-t)) var(--rp-ease) calc(420ms * var(--rp-t)) backwards;
+}
+#login.rp-login-enter .login-header .tema-toggle {
+  animation: rpLoginFade calc(400ms * var(--rp-t)) ease calc(480ms * var(--rp-t)) backwards;
+}
+#login.rp-login-enter .card {
+  animation: rpLoginRise calc(600ms * var(--rp-t)) var(--rp-ease) calc(220ms * var(--rp-t)) backwards;
+}
+#login.rp-login-enter .card .top > *,
+#login.rp-login-enter .card .body > * {
+  animation: rpLoginItem calc(420ms * var(--rp-t)) var(--rp-ease) backwards;
+  animation-delay: calc((420ms + (var(--o, 0) + var(--i, 0)) * 65ms) * var(--rp-t));
+}
+#login.rp-login-enter .card .top  > * { --o: 0; }
+#login.rp-login-enter .card .body > * { --o: 3; }
+#login.rp-login-enter .card :is(.top, .body) > :nth-child(1) { --i: 0; }
+#login.rp-login-enter .card :is(.top, .body) > :nth-child(2) { --i: 1; }
+#login.rp-login-enter .card :is(.top, .body) > :nth-child(3) { --i: 2; }
+#login.rp-login-enter .card :is(.top, .body) > :nth-child(4) { --i: 3; }
+#login.rp-login-enter .card :is(.top, .body) > :nth-child(5) { --i: 4; }
+#login.rp-login-enter .login-bottom {
+  animation: rpLoginFade calc(500ms * var(--rp-t)) ease calc(900ms * var(--rp-t)) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #login.rp-login-enter,
+  #login.rp-login-enter * { animation: none !important; }
+  #login.rp-login-enter .login-header-mark.rp-css-logo { opacity: 1 !important; }
+}

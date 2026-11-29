@@ -25,7 +25,7 @@
 <title>PT Raja Palma - Portal Karyawan</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=202611281850">
+<link rel="stylesheet" href="style.css?v=202611291500">
 </head>
 <body>
 
@@ -43,12 +43,52 @@
     var splash = document.getElementById('rpSplashScreen');
     if (!splash) return;
 
-    function tutupSplash() {
-      if (!splash.isConnected || splash.classList.contains('rp-hidden')) return;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function hapus() {
+      if (splash.isConnected) splash.remove();
+    }
+
+    // Fade biasa: dipakai jika login tidak sedang tampil (sesi masih aktif) atau gerakan dikurangi.
+    function tutupBiasa() {
       splash.classList.add('rp-hidden');
-      window.setTimeout(function () {
-        if (splash.isConnected) splash.remove();
-      }, 500);
+      window.setTimeout(hapus, 500);
+    }
+
+    function tutupSplash() {
+      if (!splash.isConnected || splash.classList.contains('rp-hidden') || splash.classList.contains('rp-exit')) return;
+
+      var login = document.getElementById('login');
+      var logoSplash = splash.querySelector('.rp-css-logo');
+      var logoHeader = login && login.querySelector('.login-header-mark');
+      var loginTampil = login && !login.classList.contains('hidden') && logoSplash && logoHeader;
+      if (!loginTampil || reduceMotion) { tutupBiasa(); return; }
+
+      var a = logoSplash.getBoundingClientRect();
+      var b = logoHeader.getBoundingClientRect();
+      if (!a.width || !b.width) { tutupBiasa(); return; }
+
+      // Hero: logo splash berpindah dan mengecil tepat ke posisi logo header login.
+      splash.style.setProperty('--hero-x', ((b.left + b.width / 2) - (a.left + a.width / 2)) + 'px');
+      splash.style.setProperty('--hero-y', ((b.top + b.height / 2) - (a.top + a.height / 2)) + 'px');
+      splash.style.setProperty('--hero-s', String(b.width / a.width));
+
+      login.classList.add('rp-login-enter');   // mulai animasi masuk halaman login
+      splash.classList.add('rp-exit');         // mulai animasi keluar splash
+
+      var mendarat = false;
+      function sudahMendarat() {
+        if (mendarat) return;
+        mendarat = true;
+        login.classList.add('rp-logo-landed'); // logo header tampil
+        splash.classList.add('rp-hidden');     // logo splash memudar (crossfade singkat)
+        window.setTimeout(hapus, 400);
+      }
+      logoSplash.addEventListener('transitionend', function (e) {
+        if (e.propertyName === 'transform') sudahMendarat();
+      });
+      var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rp-t')) || 1;
+      window.setTimeout(sudahMendarat, 1200 * t); // pengaman bila transitionend tidak terpicu
     }
 
     // Satu timer saja; splash dan logo sudah terlihat sejak render pertama.
@@ -153,6 +193,6 @@
   <div class="appearance-actions"><button type="button" id="resetAppearance">Reset tampilan</button><span id="appearanceStatus" aria-live="polite"></span></div>
 </div>
 
-<script src="script.js?v=202611281850"></script>
+<script src="script.js?v=202611291500"></script>
 </body>
 </html>
