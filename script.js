@@ -1771,11 +1771,27 @@ function kompresFoto(file, cap, maks, opsi) {
 	var FOTO_PROFIL_SERVER = '';
 	var FOTO_PROFIL_ASLI = '';
 	var FOTO_DIREKTORI_SERVER = Object.create(null);
+	var FOTO_PROFIL_ZOOM = 100;
+	try {
+		var zoomFotoTersimpan = Number(localStorage.getItem('hrd_foto_profil_zoom'));
+		if (zoomFotoTersimpan >= 70 && zoomFotoTersimpan <= 180) FOTO_PROFIL_ZOOM = zoomFotoTersimpan;
+	} catch (e) {}
+	function terapkanZoomFotoProfil() {
+		FOTO_PROFIL_ZOOM = 100;
+		document.documentElement.style.removeProperty('--rp-photo-zoom');
+		document.querySelectorAll('.profile-photo-button img,.profile-avatar img,.beranda-profile-photo img,.direktori-row-avatar img').forEach(function (img) {
+			img.style.objectFit = 'cover';
+			img.style.objectPosition = 'center';
+			img.style.transform = 'none';
+		});
+		try { localStorage.removeItem('hrd_foto_profil_zoom'); } catch (e) {}
+	}
+	terapkanZoomFotoProfil(FOTO_PROFIL_ZOOM);
 	function fotoProfilTersimpan() { return FOTO_PROFIL_SERVER || ''; }
 	function terapkanCropFotoProfil(img) {
-		// Crop hanya untuk avatar pada UI; berkas yang disimpan tetap memakai seluruh foto.
 		img.style.objectFit = 'cover';
 		img.style.objectPosition = 'center';
+		img.style.transform = 'none';
 	}
 	function idFotoKaryawan(r) {
 	r = r || {};
@@ -1839,6 +1855,63 @@ function kompresFoto(file, cap, maks, opsi) {
 	});
 	}
 
+	function cropFotoProfil(file) {
+	return bacaGambarUntukKompres(file).then(function (g) {
+		return new Promise(function (selesai) {
+			var ukuran = 260, zoom = 1, geserX = 0, geserY = 0, drag = null, sudahSelesai = false;
+			var url = URL.createObjectURL(file);
+			var gambar = el('img', { src: url, alt: 'Pratinjau crop foto profil', draggable: 'false' });
+			var pratinjau = el('div', { class: 'profile-crop-preview', role: 'img', 'aria-label': 'Pratinjau foto dalam crop lingkaran' }, [gambar]);
+			var zoom = el('input', { type: 'range', min: '100', max: '300', step: '5', value: '100', 'aria-label': 'Perbesar foto sebelum dipotong' });
+			var bantuan = el('p', { class: 'sub2 profile-crop-help', text: 'Geser foto untuk mengatur posisi. Gunakan penggeser untuk memperbesar.' });
+			var isiCrop = [pratinjau, bantuan, fieldEl('Perbesar foto', zoom)];
+			function ukurGambar() {
+				var skala = Math.max(ukuran / g.w, ukuran / g.h) * (Number(zoom.value) / 100);
+				var lebar = g.w * skala, tinggi = g.h * skala;
+				var kiri = (ukuran - lebar) / 2 + geserX;
+				var atas = (ukuran - tinggi) / 2 + geserY;
+				kiri = Math.min(0, Math.max(ukuran - lebar, kiri));
+				atas = Math.min(0, Math.max(ukuran - tinggi, atas));
+				gambar.style.width = lebar + 'px'; gambar.style.height = tinggi + 'px';
+				gambar.style.left = kiri + 'px'; gambar.style.top = atas + 'px';
+				return { skala: skala, kiri: kiri, atas: atas };
+			}
+			gambar.addEventListener('load', ukurGambar);
+			zoom.addEventListener('input', function () { geserX = 0; geserY = 0; ukurGambar(); });
+			pratinjau.addEventListener('pointerdown', function (e) {
+				drag = { x: e.clientX, y: e.clientY, gx: geserX, gy: geserY };
+				pratinjau.setPointerCapture(e.pointerId);
+			});
+			pratinjau.addEventListener('pointermove', function (e) {
+				if (!drag) return;
+				geserX = drag.gx + e.clientX - drag.x; geserY = drag.gy + e.clientY - drag.y;
+				ukurGambar();
+			});
+			['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (nama) {
+				pratinjau.addEventListener(nama, function () { drag = null; });
+			});
+			var modal = bukaModal('Atur Foto Profil', isiCrop, [
+				{ teks: 'Batal', klik: function (t) { t(); } },
+				{ teks: 'Gunakan Foto', kelas: 'primary', klik: function (t, b) {
+					b.disabled = true;
+					try {
+						var posisi = ukurGambar(), potong = ukuran / posisi.skala;
+						var kanvas = document.createElement('canvas');
+						kanvas.width = 512; kanvas.height = 512;
+						kanvas.getContext('2d').drawImage(g.sumber, -posisi.kiri / posisi.skala, -posisi.atas / posisi.skala, potong, potong, 0, 0, 512, 512);
+						var hasil = { nama: String(file.name || 'foto').replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', data: kompresCanvasJpeg(kanvas, 220 * 1024) };
+						sudahSelesai = true; t(); selesai(hasil);
+					} catch (e) { toast('Foto tidak dapat dipotong. Coba pilih foto lain.', 'error'); b.disabled = false; }
+				} }
+			], function () {
+				URL.revokeObjectURL(url); g.bersih();
+				if (!sudahSelesai) selesai(null);
+			});
+			modal.box.classList.add('profile-crop-modal');
+		});
+	});
+	}
+
 	function kontrolFotoProfil(inisial) {
 	var kontrol = el('div', { class: 'profile-photo-control' });
 	var tombol = el('button', { type: 'button', class: 'avatar profile-photo-button', 'aria-label': 'Pilih foto profil', title: 'Pilih foto profil' });
@@ -1890,7 +1963,8 @@ function kompresFoto(file, cap, maks, opsi) {
 		if (!fileGambarValid(file)) { toast('Pilih foto JPG, PNG, WEBP, atau GIF.'); input.value = ''; return; }
 		try {
 		tombol.disabled = true;
-			var hasil = await kompresFoto(file, null, 1024, { targetByte: 220 * 1024 });
+			var hasil = await cropFotoProfil(file);
+			if (!hasil) return;
 			toast('Menyimpan foto profil…', 'info');
 			var tersimpan = await api('karyawanFotoProfilSimpan', { foto: { nama: hasil.nama, mimeType: hasil.mimeType, data: hasil.data } });
 				FOTO_PROFIL_SERVER = tersimpan.fotoProfilData || hasil.data;
@@ -3037,16 +3111,16 @@ function kompresFoto(file, cap, maks, opsi) {
 	if ($('customBackground')) $('customBackground').value = latarCustom || p.bg;
 	if ($('appearanceStatus')) $('appearanceStatus').textContent = 'Tema diterapkan';
 	}
-	var fontSizeValue = 14;
+	var fontSizeValue = 13;
 	function terapkanUkuranFont(nilai){
-		fontSizeValue = Math.max(10, Math.min(22, Number(nilai) || 14));
+		fontSizeValue = Math.max(10, Math.min(22, Number(nilai) || 13));
 		ROOT_STYLE.setProperty('--rp-font-size', fontSizeValue + 'px');
 		try { localStorage.setItem('hrd_font_size', String(fontSizeValue)); } catch(e) {}
 		$('fontDecrease').disabled = fontSizeValue <= 10;
 		$('fontIncrease').disabled = fontSizeValue >= 22;
 	}
-	try { terapkanUkuranFont(Number(localStorage.getItem('hrd_font_size')) || 14); }
-	catch(e) { terapkanUkuranFont(14); }
+	try { terapkanUkuranFont(Number(localStorage.getItem('hrd_font_size')) || 13); }
+	catch(e) { terapkanUkuranFont(13); }
 	$('fontDecrease').addEventListener('click', function(){ terapkanUkuranFont(fontSizeValue - 1); });
 	$('fontIncrease').addEventListener('click', function(){ terapkanUkuranFont(fontSizeValue + 1); });
 

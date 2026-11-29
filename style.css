@@ -97,7 +97,6 @@ a{color:#245f8f}
 .bar h1{--discarded-text-scale:clamp(14px,1.8vw,19px);letter-spacing:-.02em;text-transform:uppercase}
 .profile-wrap{position:relative}
 .profile-toggle{display:flex;align-items:center;gap:9px;max-width:min(42vw,320px);min-height:42px;padding:4px 11px 4px 5px;border:var(--bw) solid var(--line);border-radius:999px;background:#fff;font-weight:800;cursor:pointer;box-shadow:var(--ui-sh)}
-.profile-avatar{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--ac);flex:none}
 .profile-avatar svg{width:18px;height:18px}
 .profile-label{--discarded-text-scale:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;border:var(--bw) solid var(--line);background:#fff;box-shadow:var(--ui-sh-pop)}
@@ -223,7 +222,6 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .avatar{display:grid;place-items:center;width:64px;height:64px;flex:none;border:var(--bw) solid var(--line);border-radius:var(--rd);background:var(--ac2);--discarded-text-scale:24px;font-weight:800;box-shadow:var(--ui-sh)}
 .profile-photo-control{display:grid;justify-items:center;gap:4px;flex:none}
 .profile-photo-button{position:relative;padding:0;overflow:hidden;cursor:pointer}
-.profile-photo-button img,.profile-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
  .foto-crop-guide{position:absolute;inset:0;pointer-events:none;border:var(--bw) solid #fff;border-radius:50%;background:radial-gradient(circle,transparent 69%,rgba(0,0,0,.55) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
  .profile-photo-button.no-photo{position:relative;display:grid;place-items:center;border:3px solid var(--paper);background:#176b58;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.24)}
  .profile-photo-button.no-photo .profile-photo-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800;animation:profile-photo-initial-cycle 3s ease-in-out infinite}
@@ -286,7 +284,6 @@ dl.pf{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
   .login-bottom{--discarded-text-scale:8px}
 }
 @media(max-width:380px){
-  .profile-avatar{display:none}
   .stats{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
@@ -678,7 +675,6 @@ body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textare
 .bar .header-actions #themeToggle svg, .bar .header-actions #menuToggle svg{width:23px;height:23px}
 .bar .header-actions .profile-toggle{display:grid;place-items:center;width:42px;height:42px;min-height:42px;max-width:none;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:inherit}
 .bar .header-actions .profile-toggle:hover{background:transparent!important;box-shadow:none!important;transform:scale(1.08)}
-.bar .header-actions .profile-avatar{width:26px;height:26px;min-width:26px;min-height:26px;aspect-ratio:1/1;flex:0 0 26px;box-sizing:border-box;overflow:hidden;border:0;border-radius:50%;background:transparent}
 .bar .header-actions .profile-avatar svg{width:24px;height:24px}
 .bar .header-actions .profile-label{display:none}
 @media(min-width:801px){
@@ -941,18 +937,14 @@ body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textare
   #isi .tbl tr.karyawan-row>td.direktori-action-cell{width:auto!important;max-width:none!important;margin:0!important;padding:6px 0!important;border:0!important;background:transparent!important}
 }
 .direktori-name-cell{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
-.direktori-row-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;overflow:hidden;border:var(--bw) solid var(--line);border-radius:50%;background:var(--ac2);--discarded-text-scale:var(--unused-scale);font-weight:800}
-.direktori-row-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 .direktori-name-text{flex:1;min-width:0;overflow-wrap:anywhere}
 .direktori-name-text strong{display:block}
 .direktori-photo-edit{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin-left:auto;padding:6px;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:var(--ac);color:var(--ink);cursor:pointer}
 .direktori-photo-edit svg{width:19px;height:19px}
 .direktori-photo-edit:hover{filter:brightness(.94)}
-:root[data-theme="dark"] .direktori-row-avatar{background:#141414}
 :root[data-theme="dark"] .direktori-photo-edit{background:var(--c-orange,#9a6a4a);color:#fff}
 @media(max-width:640px){
   .direktori-name-cell{gap:8px}
-  .direktori-row-avatar{flex-basis:34px;width:34px;height:34px}
   .direktori-photo-edit{flex-basis:34px;width:34px;height:34px}
 }
 body{zoom:1}
@@ -1110,7 +1102,6 @@ p{line-height:1.55}
   .abs-kal-week span{--discarded-text-scale:10px}
   .abs-kal-cell .abs-kal-day{--discarded-text-scale:12px}
 }
-.profile-photo-control .profile-photo-button{width:76px;height:76px;--discarded-text-scale:28px;box-shadow:none}
 .profile-footnote{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .abs-kal-week span:first-child,.abs-kal-cell.merah .abs-kal-day{color:#d11a2a}
 .abs-kal-cell.merah{border-color:#d11a2a;background:#fff0f0}
@@ -1139,8 +1130,6 @@ p{line-height:1.55}
 .beranda-welcome h2:before{display:none!important}
 .beranda-welcome p{margin:0;color:var(--mut);--discarded-text-scale:var(--unused-scale)}
 .beranda-profile{display:flex;align-items:center;gap:14px;min-width:220px;max-width:330px;padding:12px 16px;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:#F8DDE5;box-shadow:var(--ui-sh);color:#241820;cursor:pointer;text-align:left}
-.beranda-profile-photo{display:grid;place-items:center;width:66px;height:66px;flex:none;overflow:hidden;border:var(--bw) solid var(--line);border-radius:50%;background:#fff;--discarded-text-scale:23px;font-weight:900}
-.beranda-profile-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .beranda-profile-meta{min-width:0}
 .beranda-profile-meta strong{display:block;--discarded-text-scale:14px;overflow-wrap:anywhere}
 .beranda-profile-meta span{display:block;margin-top:4px;--discarded-text-scale:11px;opacity:.78}
@@ -1195,7 +1184,6 @@ p{line-height:1.55}
 :root[data-theme="dark"] .beranda-menu-icon{background:#344955!important;color:#ffffff!important;border-color:#84939d!important}
 :root[data-theme="dark"] .beranda-menu-icon svg{stroke:#ffffff!important}
 :root[data-theme="dark"] .beranda-profile{background:#3b2730!important;color:#ffffff!important;border-color:#a17b8b!important}
-:root[data-theme="dark"] .beranda-profile-photo{background:#263640!important;color:#ffffff!important;border-color:#b6c3cb!important}
 :root[data-theme="dark"] .appearance-panel{background:#202b34;color:#e5edf3;border-color:#65727b;box-shadow:var(--ui-sh-pop)}
 :root[data-theme="dark"] .appearance-head button,:root[data-theme="dark"] .appearance-actions button{background:#344955;color:#fff;border-color:#9aa8b1}
 :root[data-theme="dark"] .appearance-swatches button[aria-pressed="true"]{border-color:#fff;box-shadow:var(--ui-sh)}
@@ -3176,11 +3164,7 @@ main h2 { --discarded-text-scale: clamp(21px, 2.7vw, 29px); }
 .login-header .tema-toggle,
 .font-size-controls button,
 .foto-profil-zoom-close,
-.profile-avatar,
-.profile-photo-button,
-.avatar.foto-direktori-klik,
-.direktori-row-avatar,
-.dot {
+ .dot {
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
   box-sizing: border-box;
@@ -3193,13 +3177,8 @@ main h2 { --discarded-text-scale: clamp(21px, 2.7vw, 29px); }
   display: inline-grid;
   place-items: center;
 }
-.profile-avatar,
-.profile-photo-button,
-.avatar.foto-direktori-klik,
-.direktori-row-avatar {
-  overflow: hidden;
-}
-.avatar.foto-direktori-klik { padding: 0; }
+ .avatar.foto-direktori-klik { padding: 0; }
+
 input[type="radio"] {
   width: 18px;
   height: 18px;
@@ -3503,15 +3482,6 @@ h1, h2, h3, h4 { line-height: 1.25; }
 .font-size-controls:not(.is-open) #fontPanelToggle:hover{opacity:1;transform:scale(1)}
 .font-size-controls button{border:0!important;box-shadow:none!important;border-radius:0!important}
 
-/* Perbesar inisial di dalam lingkaran foto profil; ukuran lingkaran tetap */
-.profile-photo-button.no-photo .profile-photo-initial{font-size:40px!important;}
-
-/* Foto avatar ditampilkan utuh; panel tampilan dan tombol ikonnya dibuat lebih lembut. */
-.profile-photo-button img,
-.profile-avatar img,
-.beranda-profile-photo img,
-.direktori-row-avatar img,
-.avatar.foto-direktori-klik img{object-fit:contain!important;object-position:center}
 .appearance-panel{border-radius:18px}
 #fontPanelToggle{background:var(--ac2)!important;border-radius:11px!important}
 
@@ -3616,4 +3586,80 @@ h1, h2, h3, h4 { line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) {
   .appearance-swatches button,
   .appearance-color-row input[type="color"] { transition: none; }
+}
+
+/* Aturan avatar tunggal: foto crop memenuhi lingkaran tanpa dipengaruhi aturan lama. */
+.profile-avatar,
+.profile-photo-button,
+.beranda-profile-photo,
+.direktori-row-avatar,
+.avatar.foto-direktori-klik {
+  position: relative !important;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden !important;
+  border-radius: 50% !important;
+  box-sizing: border-box;
+}
+.profile-avatar { width: 30px; height: 30px; flex-basis: 30px; border: 1px solid var(--line); background: var(--ac2); }
+.bar .header-actions .profile-avatar { width: 32px; height: 32px; min-width: 32px; min-height: 32px; flex: 0 0 32px; }
+.profile-avatar svg { width: 18px; height: 18px; }
+.profile-photo-control .profile-photo-button { width: 76px; height: 76px; flex: 0 0 76px; border: var(--bw) solid var(--line); background: var(--ac2); }
+.beranda-profile-photo { width: 66px; height: 66px; flex: 0 0 66px; border: var(--bw) solid var(--line); background: #fff; --discarded-text-scale: 23px; font-weight: 900; }
+.direktori-row-avatar { width: 38px; height: 38px; flex: 0 0 38px; border: var(--bw) solid var(--line); background: var(--ac2); --discarded-text-scale: var(--unused-scale); font-weight: 800; }
+.avatar.foto-direktori-klik { width: 64px; height: 64px; padding: 0; cursor: zoom-in; }
+.profile-photo-button img,
+.profile-avatar img,
+.beranda-profile-photo img,
+.direktori-row-avatar img,
+.avatar.foto-direktori-klik img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: inherit !important;
+}
+:root[data-theme="dark"] .profile-avatar,
+:root[data-theme="dark"] .beranda-profile-photo,
+:root[data-theme="dark"] .direktori-row-avatar { background: #263640; }
+@media (max-width: 640px) {
+  .direktori-row-avatar { width: 34px; height: 34px; flex-basis: 34px; }
+}
+
+/* Crop foto profil sebelum disimpan; hasil persegi memenuhi semua avatar bulat. */
+.profile-crop-modal .mb{justify-items:center}
+.profile-crop-preview{
+  position:relative;
+  width:min(260px,72vw);
+  height:min(260px,72vw);
+  overflow:hidden;
+  border:3px solid var(--ac);
+  border-radius:50%;
+  background:#17212b;
+  cursor:grab;
+  touch-action:none;
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 18%,transparent);
+}
+.profile-crop-preview:active{cursor:grabbing}
+.profile-crop-preview img{
+  position:absolute;
+  display:block;
+  max-width:none;
+  max-height:none;
+  user-select:none;
+  pointer-events:none;
+}
+.profile-crop-help{margin:0;text-align:center}
+.profile-crop-modal .field{width:min(100%,360px)}
+.profile-crop-modal .field input[type="range"]{accent-color:var(--ac)}
+@media(max-width:520px){
+  .profile-crop-modal .mb{padding:14px}
+  .profile-crop-preview{width:min(230px,68vw);height:min(230px,68vw)}
 }
