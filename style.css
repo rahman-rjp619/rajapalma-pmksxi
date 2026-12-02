@@ -3813,3 +3813,52 @@ h1, h2, h3, h4 { line-height: 1.25; }
   #login.rp-login-enter * { animation: none !important; }
   #login.rp-login-enter .login-header-mark.rp-css-logo { opacity: 1 !important; }
 }
+
+/* Submenu kalkulasi payroll tetap mewarisi tema dan cakupan akses Rekapan. */
+.payroll-tabs{display:flex;gap:8px;margin:14px 0;padding:5px;border:1px solid var(--line);border-radius:var(--ui-r);background:var(--paper);width:max-content;max-width:100%}
+.payroll-tabs .payroll-tab{border:1px solid transparent;border-radius:var(--ui-r);background:transparent;color:var(--ink);font-weight:800;padding:9px 14px;cursor:pointer}
+.payroll-tabs .payroll-tab.aktif{background:var(--ac);border-color:var(--line);box-shadow:var(--ui-sh)}
+.payroll-calc-card,.payroll-ranking-card{min-width:0;padding:16px;border:var(--bw) solid var(--line);border-radius:var(--rd);background:var(--paper);box-shadow:var(--ui-sh)}
+.payroll-calc-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.payroll-calc-heading h3,.payroll-ranking-card h3,.payroll-table-section h3{margin:0;font-size:1.12rem;font-weight:900}
+.payroll-calc-heading p{margin:5px 0 0;color:var(--mut);font-size:.9rem}
+.payroll-period-chip{flex:none;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--ac2);font-size:.82rem;font-weight:800}
+.payroll-note{margin:12px 0;padding:11px 13px;border-left:4px solid var(--ac);border-radius:8px;background:var(--bg);color:var(--mut);font-size:.88rem;line-height:1.5}
+.payroll-calc-controls{display:flex;justify-content:flex-end;margin:12px 0}
+.payroll-calc-controls .field{width:min(100%,320px)}
+.payroll-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.payroll-summary-item{min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--ui-r);background:var(--bg)}
+.payroll-summary-item span{display:block;color:var(--mut);font-size:.82rem;font-weight:700}
+.payroll-summary-item strong{display:block;margin-top:5px;font-size:clamp(1rem,2vw,1.35rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.payroll-green{border-top:4px solid #63a77a}.payroll-blue{border-top:4px solid #5797bb}.payroll-gold{border-top:4px solid #d1a45f}.payroll-purple{border-top:4px solid #9a83bd}
+.payroll-rankings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+.payroll-ranking-card h3{margin-bottom:12px}
+.payroll-ranking-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.payroll-ranking-group h4{margin:0 0 8px;font-size:.9rem}
+.payroll-ranking-row{margin:8px 0}
+.payroll-ranking-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem}
+.payroll-ranking-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.payroll-ranking-meta strong{flex:none;font-variant-numeric:tabular-nums}
+.payroll-ranking-track{height:7px;margin-top:4px;overflow:hidden;border-radius:999px;background:var(--ac2)}
+.payroll-ranking-fill{display:block;height:100%;border-radius:999px;background:var(--ac)}
+.payroll-ranking-group.lowest .payroll-ranking-fill{background:#d1a45f}
+.payroll-table-section{margin-top:20px}
+.payroll-table-section h3{margin-bottom:10px}
+.payroll-table-wrap{overflow:auto}
+.payroll-table{min-width:850px}
+.payroll-table td:not(:first-child){font-variant-numeric:tabular-nums;white-space:nowrap}
+:root[data-theme="dark"] .payroll-calc-card,:root[data-theme="dark"] .payroll-ranking-card{background:var(--paper)}
+:root[data-theme="dark"] .payroll-summary-item{background:#151d23}
+@media(max-width:700px){
+  .payroll-tabs{width:100%}.payroll-tabs .payroll-tab{flex:1;padding:8px 7px}
+  .payroll-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .payroll-calc-card,.payroll-ranking-card{padding:12px}
+  .payroll-calc-heading{align-items:flex-start}
+  .payroll-ranking-list{grid-template-columns:1fr}
+  .payroll-table-wrap{overflow:visible;border:0;background:transparent;box-shadow:none}
+  .payroll-table{min-width:0}
+  .payroll-table thead{display:none}
+  .payroll-table tr{display:block;margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:var(--ui-r);background:var(--paper)!important}
+  .payroll-table td{display:flex;justify-content:space-between;gap:10px;text-align:right;white-space:normal!important;border:0!important;padding:6px 4px!important}
+  .payroll-table td:before{content:attr(data-label);flex:0 0 42%;text-align:left;font-weight:800;color:var(--mut)}
+}

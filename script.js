@@ -1205,9 +1205,131 @@ function kompresFoto(file, cap, maks, opsi) {
 		return box;
 	}
 
+	function buatTampilanHitungGaji(payslips, periodeKey, dataLembur, tujuan, tarifOverride, ubahTarif) {
+		function angka(obj, kunci) {
+			for (var i = 0; i < kunci.length; i++) {
+				var v = obj && obj[kunci[i]];
+				if (v !== '' && v != null && isFinite(Number(v))) return Number(v);
+			}
+			return 0;
+		}
+		function tanggalISO(v) {
+			if (!v) return '';
+			var s = String(v).trim(), m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+			if (m) return m[1] + '-' + p2(m[2]) + '-' + p2(m[3]);
+			m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+			return m ? m[3] + '-' + p2(m[2]) + '-' + p2(m[1]) : '';
+		}
+		var rentang = periodeKey.split('|');
+		var khususPerKaryawan = Object.create(null);
+		(dataLembur || []).forEach(function (item) {
+			if (String(item && (item.bagian_excel || item.bagian) || '').trim().toUpperCase() !== 'PENGAPALAN') return;
+			var no = kunciNoAbsen(item.no_absen || item.noAbsen), nama = kunciLembur(item.nama);
+			var jam = (item.rincian_harian || []).reduce(function (total, rincian) {
+				var t = tanggalISO(rincian.tanggal);
+				return total + (t && t >= rentang[0] && t <= rentang[1] ? (Number(rincian.jam) || 0) : 0);
+			}, 0);
+			if (!jam) return;
+			if (no) khususPerKaryawan['no:' + no] = (khususPerKaryawan['no:' + no] || 0) + jam;
+			if (nama) khususPerKaryawan['nama:' + nama] = (khususPerKaryawan['nama:' + nama] || 0) + jam;
+		});
+		var rows = payslips.map(function (p) {
+			var no = kunciNoAbsen(p.noAbsen || p.no_absen), nama = kunciLembur(p.nama);
+			var hari = angka(p, ['hariDibayar', 'hari_dibayar', 'hariKerja', 'hari_kerja']);
+			var upah = angka(p, ['upahHarian', 'upah_harian', 'tarifHarian', 'tarif_harian']);
+			var gajiSlip = angka(p, ['nominalGaji', 'nominal_gaji']);
+			if (!upah && hari && gajiSlip) upah = gajiSlip / hari;
+			var gajiPokok = hari * upah;
+			var jamLembur = angka(p, ['jamLembur', 'jam_lembur']);
+			var tarifLembur = angka(p, ['tarifLembur', 'tarif_lembur_per_jam', 'tarif_lembur']);
+			var jamKhusus = Math.max(angka(p, ['jamLemburKhusus', 'jam_lembur_khusus', 'jamPengapalan']),
+				(no && khususPerKaryawan['no:' + no]) || (nama && khususPerKaryawan['nama:' + nama]) || 0);
+			var jamReguler = Math.max(0, jamLembur - jamKhusus);
+			var tarifKhususData = angka(p, ['tarifLemburKhusus', 'tarif_lembur_khusus', 'tarifPengapalan']);
+			var tarifKhusus = Number(tarifOverride) > 0 ? Number(tarifOverride) : (tarifKhususData || tarifLembur);
+			var nominalReguler = jamReguler * tarifLembur;
+			var nominalKhusus = jamKhusus * tarifKhusus;
+			return {
+				nama: p.nama || 'Karyawan', hari: hari, upah: upah, gaji: gajiPokok,
+				jamReguler: jamReguler, tarifReguler: tarifLembur, nominalReguler: nominalReguler,
+				jamKhusus: jamKhusus, tarifKhusus: tarifKhusus, nominalKhusus: nominalKhusus,
+				totalLembur: nominalReguler + nominalKhusus, total: gajiPokok + nominalReguler + nominalKhusus
+			};
+		});
+		var totalGaji = rows.reduce(function (s, r) { return s + r.gaji; }, 0);
+		var totalLembur = rows.reduce(function (s, r) { return s + r.totalLembur; }, 0);
+		var totalKhususJam = rows.reduce(function (s, r) { return s + r.jamKhusus; }, 0);
+		var panel = el('section', { class: 'payroll-calc-card' });
+		panel.appendChild(el('div', { class: 'payroll-calc-heading' }, [
+			el('div', null, [el('h3', { text: 'Mesin Hitung Gaji & Lembur' }),
+			el('p', { text: 'Rumus: hari dibayar × upah harian + lembur reguler + lembur khusus. Data mengikuti periode dan filter di atas.' })]),
+			el('span', { class: 'payroll-period-chip', text: rows.length + ' karyawan' })
+		]));
+		panel.appendChild(el('div', { class: 'payroll-note', text: 'Perhitungan estimasi dari slip yang diizinkan untuk akun ini. Tarif khusus memakai tarif tersimpan bila tersedia, atau tarif lembur reguler sebagai acuan; Anda dapat mengubah tarif acuan di bawah. Perhitungan ini tidak mengubah slip atau data server.' }));
+		var tarifKhususInput = el('input', { type: 'number', min: '0', step: '100', value: tarifOverride, placeholder: 'Ikuti tarif data / reguler', 'aria-label': 'Tarif lembur khusus per jam' });
+		var tarifWrap = fieldEl('Tarif khusus per jam (opsional)', tarifKhususInput, 'Kosongkan untuk memakai tarif yang tersedia pada data.');
+		var summary = el('div', { class: 'payroll-summary' });
+		[
+			{ label: 'Total gaji pokok', value: formatRupiah(totalGaji), cls: 'payroll-green' },
+			{ label: 'Total lembur', value: formatRupiah(totalLembur), cls: 'payroll-blue' },
+			{ label: 'Jam lembur khusus', value: totalKhususJam.toFixed(2) + ' jam', cls: 'payroll-gold' },
+			{ label: 'Estimasi total', value: formatRupiah(totalGaji + totalLembur), cls: 'payroll-purple' }
+		].forEach(function (m) {
+			summary.appendChild(el('div', { class: 'payroll-summary-item ' + m.cls }, [el('span', { text: m.label }), el('strong', { text: m.value })]));
+		});
+		panel.appendChild(el('div', { class: 'payroll-calc-controls' }, [tarifWrap]));
+		panel.appendChild(summary);
+
+		function ranking(judul, kunci, suffix) {
+			var sorted = rows.slice().sort(function (a, b) { return b[kunci] - a[kunci]; });
+			var max = Math.max.apply(Math, sorted.map(function (r) { return Number(r[kunci]) || 0; }).concat([1]));
+			var list = el('div', { class: 'payroll-ranking-list' });
+			[ { title: 'Tertinggi', data: sorted.slice(0, 5), cls: 'highest' },
+			  { title: 'Terendah', data: sorted.slice(-5).reverse(), cls: 'lowest' } ].forEach(function (group) {
+				var section = el('div', { class: 'payroll-ranking-group ' + group.cls }, [el('h4', { text: group.title })]);
+				group.data.forEach(function (r, i) {
+					var value = Number(r[kunci]) || 0, bar = el('span', { class: 'payroll-ranking-fill' });
+					bar.style.width = Math.max(value ? 4 : 0, value / max * 100) + '%';
+					section.appendChild(el('div', { class: 'payroll-ranking-row' }, [
+						el('div', { class: 'payroll-ranking-meta' }, [el('span', { text: (i + 1) + '. ' + r.nama }), el('strong', { text: suffix === 'jam' ? value.toFixed(2) + ' jam' : formatRupiah(value) })]),
+						el('div', { class: 'payroll-ranking-track' }, [bar])
+					]));
+				});
+				list.appendChild(section);
+			});
+			return el('section', { class: 'payroll-ranking-card' }, [el('h3', { text: judul }), list]);
+		}
+		panel.appendChild(el('div', { class: 'payroll-rankings' }, [
+			ranking('Peringkat total gaji', 'total', 'rp'),
+			ranking('Peringkat nominal lembur', 'totalLembur', 'rp'),
+			ranking('Peringkat jam lembur khusus', 'jamKhusus', 'jam')
+		]));
+		var head = ['Karyawan', 'Hari kerja', 'Gaji pokok', 'Lembur reguler', 'Lembur khusus', 'Total estimasi'];
+		var thead = el('thead', null, [el('tr', null, head.map(function (h) { return el('th', { text: h }); }))]);
+		var tbody = el('tbody');
+		rows.slice().sort(function (a, b) { return b.total - a.total; }).forEach(function (r) {
+			tbody.appendChild(el('tr', null, [
+				el('td', { 'data-label': head[0], text: r.nama }),
+				el('td', { 'data-label': head[1], text: r.hari.toLocaleString('id-ID') }),
+				el('td', { 'data-label': head[2], text: formatRupiah(r.gaji) }),
+				el('td', { 'data-label': head[3], text: r.jamReguler.toFixed(2) + ' jam · ' + formatRupiah(r.nominalReguler) }),
+				el('td', { 'data-label': head[4], text: r.jamKhusus.toFixed(2) + ' jam · ' + formatRupiah(r.nominalKhusus) }),
+				el('td', { 'data-label': head[5], text: formatRupiah(r.total) })
+			]));
+		});
+		panel.appendChild(el('section', { class: 'payroll-table-section' }, [
+			el('h3', { text: 'Rincian per karyawan' }),
+			el('div', { class: 'tabelbungkus payroll-table-wrap' }, [el('table', { class: 'tbl payroll-table' }, [thead, tbody])])
+		]));
+		tarifKhususInput.addEventListener('change', function () { ubahTarif(tarifKhususInput.value); });
+		tarifKhususInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ubahTarif(tarifKhususInput.value); } });
+		tarifKhususInput.addEventListener('input', function () { ubahTarif(tarifKhususInput.value); });
+		tujuan.appendChild(panel);
+	}
+
 	function renderRekapanKaryawan() {
-	var isi = halaman('Rekapan & Slip Gaji',
-		'Rincian gaji dan lembur per periode yang sudah dihitung HRD.');
+	var isi = halaman('Rekapan & Gaji',
+		'Pilih Slip Gaji untuk melihat rekap HRD, atau Hitung Gaji untuk membuat estimasi berdasarkan rentang tanggal pilihan Anda.');
 	var kotak = el('div', { class: 'info loading', text: 'Memuat data gaji…' });
 	isi.appendChild(kotak);
 
@@ -1228,8 +1350,7 @@ function kompresFoto(file, cap, maks, opsi) {
 
 		if (!payslips.length) {
 		isi.appendChild(el('div', { class: 'info',
-			text: 'Belum ada slip gaji yang dipublikasikan. Hubungi HRD bila perlu.' }));
-		return;
+			text: 'Belum ada slip gaji yang dipublikasikan. Hubungi HRD bila perlu. Hitung Gaji membutuhkan tarif harian dari slip yang tersedia sebagai acuan.' }));
 		}
 
 		// Kumpulkan periode unik (dari|sampai), ambil label + sortKey terbaru per periode
@@ -1249,13 +1370,10 @@ function kompresFoto(file, cap, maks, opsi) {
 		var periode = Object.keys(periodeMap).map(function (k) { return periodeMap[k]; })
 		.sort(function (a, b) { return b.sortKey.localeCompare(a.sortKey); });
 
-		if (!periode.length) {
-		isi.appendChild(el('div', { class: 'info', text: 'Data gaji belum lengkap. Hubungi HRD.' }));
-		return;
-		}
-
 		var pilihPeriode = el('select', { 'aria-label': 'Pilih periode slip gaji' },
-		periode.map(function (o) { return el('option', { value: o.key, text: o.label }); }));
+		periode.length
+			? periode.map(function (o) { return el('option', { value: o.key, text: o.label }); })
+			: [el('option', { value: '', text: 'Belum ada periode rekap HRD' })]);
 
 		/* Divisi reguler mengikuti daftar portal; Pengapalan diambil khusus dari rekap lembur. */
 		var daftarDivisiMap = Object.create(null);
@@ -1282,72 +1400,187 @@ function kompresFoto(file, cap, maks, opsi) {
 
 
 		var kartuBox = el('div');
-		isi.appendChild(el('div', {
-		class: 'toolbar',
-		style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;margin-bottom:14px'
-		}, [
-		fieldEl('Periode', pilihPeriode),
-		wrapDivisi,
-		wrapCari
-		]));
-		isi.appendChild(kartuBox);
+		var slipToolbar = el('div', {
+			class: 'toolbar payroll-slip-filters',
+			style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;margin-bottom:14px'
+		}, [fieldEl('Periode rekap HRD', pilihPeriode), wrapDivisi, wrapCari]);
+		var slipPane = el('div', { class: 'payroll-pane' }, [slipToolbar, kartuBox]);
+		var kalkulatorBox = el('div', { class: 'payroll-pane payroll-calculator hidden' });
+		var tombolSlip = btn('Slip Gaji', 'payroll-tab aktif');
+		var tombolHitung = btn('Hitung Gaji', 'payroll-tab');
+		var tabsRekapan = el('div', { class: 'tabs payroll-tabs', role: 'tablist', 'aria-label': 'Menu Rekapan & Gaji' }, [tombolSlip, tombolHitung]);
+		tombolSlip.setAttribute('role', 'tab'); tombolSlip.setAttribute('aria-selected', 'true');
+		tombolHitung.setAttribute('role', 'tab'); tombolHitung.setAttribute('aria-selected', 'false');
+		function pilihTabRekapan(hitung) {
+			tombolSlip.classList.toggle('aktif', !hitung); tombolHitung.classList.toggle('aktif', hitung);
+			tombolSlip.setAttribute('aria-selected', String(!hitung)); tombolHitung.setAttribute('aria-selected', String(hitung));
+			slipPane.classList.toggle('hidden', hitung); kalkulatorBox.classList.toggle('hidden', !hitung);
+			if (hitung && !kalkulatorBox.dataset.siap) siapkanKalkulator();
+		}
+		tombolSlip.addEventListener('click', function () { pilihTabRekapan(false); });
+		tombolHitung.addEventListener('click', function () { pilihTabRekapan(true); });
+		isi.appendChild(tabsRekapan);
+		isi.appendChild(slipPane);
+		isi.appendChild(kalkulatorBox);
+		var tarifKhususOverride = '';
+		var tanggalAkhirAwal = isoHari(new Date());
+		var tanggalMulaiAwal = tanggalAkhirAwal.slice(0, 8) + '01';
+		var payrollProfiles = [];
+		var payrollAbsensiToken = 0;
 
-		function tampilkan() {
+		function tampilkanSlip() {
 		kartuBox.innerHTML = '';
 		var key = pilihPeriode.value;
+		if (!key) {
+			kartuBox.appendChild(el('div', { class: 'info', text: 'Belum ada periode rekap HRD untuk ditampilkan.' }));
+			return;
+		}
 		var divisiTerpilih = pilihDivisi.value;
 		var q = cariNama.value.trim().toLowerCase();
-
-		// Ambil snapshot terbaru per karyawan untuk periode ini
-		var byKaryawan = {};
+		var byKaryawan = Object.create(null);
 		payslips.forEach(function (p) {
 			var pKey = (p.periodeDari || '') + '|' + (p.periodeSampai || '');
 			if (pKey !== key) return;
-			var kunciKar = String(p.noAbsen || '').toLowerCase();
+			var kunciKar = kunciNoAbsen(p.noAbsen || p.no_absen) || kunciLembur(p.nama);
 			if (!kunciKar) return;
 			var sortKey = p.dihitungPada || '';
-			if (!byKaryawan[kunciKar] || byKaryawan[kunciKar].sortKey < sortKey) {
-			byKaryawan[kunciKar] = { data: p, sortKey: sortKey };
-			}
+			if (!byKaryawan[kunciKar] || byKaryawan[kunciKar].sortKey < sortKey) byKaryawan[kunciKar] = { data: p, sortKey: sortKey };
 		});
-
 		var list = Object.keys(byKaryawan).map(function (k) { return byKaryawan[k].data; });
 		var filtered = list.filter(function (p) {
-			var no = kunciNoAbsen(p.noAbsen || p.no_absen);
-			var nama = kunciLembur(p.nama);
-			var cocokDivisi = !divisiTerpilih
-				|| (divisiTerpilih === '__pengapalan__'
-					? !!((no && karyawanPengapalan['no:' + no]) || (nama && karyawanPengapalan['nama:' + nama]))
-					: divisiPayslip(p).toLocaleLowerCase('id-ID') === divisiTerpilih.toLocaleLowerCase('id-ID'));
+			var no = kunciNoAbsen(p.noAbsen || p.no_absen), nama = kunciLembur(p.nama);
+			var cocokDivisi = !divisiTerpilih || (divisiTerpilih === '__pengapalan__'
+				? !!((no && karyawanPengapalan['no:' + no]) || (nama && karyawanPengapalan['nama:' + nama]))
+				: divisiPayslip(p).toLocaleLowerCase('id-ID') === divisiTerpilih.toLocaleLowerCase('id-ID'));
 			var cocokNama = !q || (String(p.nama || '') + ' ' + String(p.noAbsen || '')).toLowerCase().indexOf(q) >= 0;
 			return cocokDivisi && cocokNama;
 		});
-
 		if (!filtered.length) {
-			kartuBox.appendChild(el('div', { class: 'info', text: list.length
-			? 'Tidak ada karyawan yang cocok dengan pencarian.'
-			: 'Belum ada slip gaji untuk periode ini.' }));
+			kartuBox.appendChild(el('div', { class: 'info', text: list.length ? 'Tidak ada karyawan yang cocok dengan filter.' : 'Belum ada slip gaji untuk periode ini.' }));
 			return;
 		}
-
 		kartuBox.appendChild(buatGrafikPayslip(filtered));
-
-		if (filtered.length === 1) {
-			kartuBox.appendChild(buatKartuPayslip(filtered[0]));
-		} else {
+		if (filtered.length === 1) kartuBox.appendChild(buatKartuPayslip(filtered[0]));
+		else {
 			var info = el('p', { class: 'sub2', text: 'Menampilkan ' + filtered.length + ' dari ' + list.length + ' karyawan.' });
-			info.style.marginBottom = '10px';
-			kartuBox.appendChild(info);
+			info.style.marginBottom = '10px'; kartuBox.appendChild(info);
 			var grid = el('div', { class: 'slip-grid' });
 			filtered.forEach(function (p) { grid.appendChild(buatKartuPayslip(p)); });
 			kartuBox.appendChild(grid);
 		}
 		}
 
-		pilihPeriode.addEventListener('change', tampilkan);
-		pilihDivisi.addEventListener('change', tampilkan);
-		cariNama.addEventListener('input', tampilkan);
-		tampilkan();
+		function siapkanKalkulator() {
+			kalkulatorBox.dataset.siap = 'true';
+			var profMap = Object.create(null);
+			payslips.forEach(function (p) {
+				var k = kunciNoAbsen(p.noAbsen || p.no_absen) || kunciLembur(p.nama);
+				if (!k) return;
+				var waktu = String(p.dihitungPada || p.periodeSampai || '');
+				if (!profMap[k] || String(profMap[k].dihitungPada || profMap[k].periodeSampai || '') < waktu) profMap[k] = p;
+			});
+			payrollProfiles = Object.keys(profMap).map(function (k) { return profMap[k]; });
+
+			var calcFrom = el('input', { type: 'date', value: tanggalMulaiAwal, 'aria-label': 'Tanggal mulai hitung gaji' });
+			var calcTo = el('input', { type: 'date', value: tanggalAkhirAwal, 'aria-label': 'Tanggal akhir hitung gaji' });
+			var calcDivisi = el('select', { 'aria-label': 'Filter divisi hitung gaji' }, opsiDivisi.map(function (o) { return el('option', { value: o.value, text: o.text }); }));
+			var calcCari = el('input', { type: 'search', placeholder: 'Cari nama atau nomor absen…', 'aria-label': 'Cari karyawan hitung gaji' });
+			var calcStatus = el('div', { class: 'info payroll-calc-status', text: 'Pilih rentang tanggal, lalu tekan Hitung.' });
+			var calcOutput = el('div', { class: 'payroll-calc-output' });
+			var hitungBtn = btn('Hitung', 'primary payroll-run');
+			var calcFilters = el('div', { class: 'toolbar payroll-calc-filter' }, [
+				fieldEl('Dari tanggal', calcFrom), fieldEl('Sampai tanggal', calcTo),
+				wrapDivisi.classList.contains('hidden') ? null : fieldEl('Divisi', calcDivisi),
+				wrapCari.classList.contains('hidden') ? null : fieldEl('Cari karyawan', calcCari), hitungBtn
+			]);
+			kalkulatorBox.appendChild(calcFilters);
+			kalkulatorBox.appendChild(el('p', { class: 'payroll-note', text: 'Rentang ini tidak mengikuti tanggal rekap HRD. Hari kerja dihitung dari catatan Hadir/Dinas yang dapat Anda akses; tarif harian dan lembur memakai acuan slip terakhir yang tersedia. Hasil hanya estimasi dan tidak mengubah data HRD.' }));
+			kalkulatorBox.appendChild(calcStatus);
+			kalkulatorBox.appendChild(calcOutput);
+
+			function hitungRentang() {
+				var dari = calcFrom.value, sampai = calcTo.value;
+				if (!dari || !sampai || dari > sampai) {
+					calcStatus.className = 'alert payroll-calc-status';
+					calcStatus.textContent = 'Pilih tanggal mulai dan akhir yang valid.';
+					return;
+				}
+				if (!hakDari('absensi').lihat) {
+					calcStatus.className = 'info payroll-calc-status';
+					calcStatus.textContent = 'Perhitungan berdasarkan hari kerja memerlukan hak lihat pada modul Absensi. Hubungi HRD untuk akses.';
+					return;
+				}
+				var token = ++payrollAbsensiToken;
+				calcStatus.className = 'info loading payroll-calc-status';
+				calcStatus.textContent = 'Memuat catatan kerja sesuai hak akses…';
+				calcOutput.innerHTML = '';
+				api('karyawanAbsensi', { dari: dari, sampai: sampai }).then(function (res) {
+					if (token !== payrollAbsensiToken) return;
+					var hadir = Object.create(null), lemburByPerson = Object.create(null);
+					function keys(person) {
+						var no = kunciNoAbsen(person.noAbsen || person.no_absen), nama = kunciLembur(person.nama);
+						return [no ? 'no:' + no : '', nama ? 'nama:' + nama : ''].filter(Boolean);
+					}
+					((res && res.data) || []).forEach(function (item) {
+						var t = tanggalSaja(item.tanggal), status = String((item.status || '') + ' ' + (item.keterangan || '')).toLowerCase();
+						if (!t || t < dari || t > sampai || !(/hadir|dinas|masuk|pulang/.test(status) || item.jamMasuk || item.jamPulang || item.jam_masuk || item.jam_pulang)) return;
+						keys(item).forEach(function (k) { hadir[k] = hadir[k] || Object.create(null); hadir[k][t] = true; });
+					});
+					dataLembur.forEach(function (item) {
+						var khusus = String(item.bagian_excel || item.bagian || '').trim().toUpperCase() === 'PENGAPALAN';
+						keys({ noAbsen: item.no_absen || item.noAbsen, nama: item.nama }).forEach(function (k) {
+							lemburByPerson[k] = lemburByPerson[k] || { reguler: 0, khusus: 0 };
+							(item.rincian_harian || []).forEach(function (r) {
+								var t = tanggalSaja(r.tanggal), jam = Number(r.jam) || 0;
+								if (t && t >= dari && t <= sampai && jam > 0) lemburByPerson[k][khusus ? 'khusus' : 'reguler'] += jam;
+							});
+						});
+					});
+					var q = calcCari.value.trim().toLowerCase(), divisi = calcDivisi.value;
+					var profiles = payrollProfiles.filter(function (p) {
+						var no = kunciNoAbsen(p.noAbsen || p.no_absen), nama = kunciLembur(p.nama);
+						var matchDivisi = !divisi || (divisi === '__pengapalan__'
+							? !!((no && karyawanPengapalan['no:' + no]) || (nama && karyawanPengapalan['nama:' + nama]))
+							: divisiPayslip(p).toLocaleLowerCase('id-ID') === divisi.toLocaleLowerCase('id-ID'));
+						return matchDivisi && (!q || (String(p.nama || '') + ' ' + String(p.noAbsen || p.no_absen || '')).toLowerCase().indexOf(q) >= 0);
+					}).map(function (p) {
+						var ks = keys(p), days = Object.create(null), reguler = 0, khusus = 0;
+						ks.forEach(function (k) {
+							Object.keys(hadir[k] || {}).forEach(function (t) { days[t] = true; });
+							var l = lemburByPerson[k]; if (l) { reguler = Math.max(reguler, l.reguler); khusus = Math.max(khusus, l.khusus); }
+						});
+						var clone = Object.assign({}, p);
+						clone.hariDibayar = Object.keys(days).length;
+						clone.jamLembur = reguler + khusus;
+						clone.jamLemburKhusus = khusus;
+						return clone;
+					});
+					calcStatus.className = 'info payroll-calc-status';
+					calcStatus.textContent = 'Periode ' + dmy(dari) + ' – ' + dmy(sampai) + ' · ' + profiles.length + ' karyawan sesuai filter dan hak akses.';
+					calcOutput.innerHTML = '';
+					if (!profiles.length) {
+						calcOutput.appendChild(el('div', { class: 'info', text: payrollProfiles.length ? 'Tidak ada karyawan yang cocok dengan filter.' : 'Belum ada tarif dari slip gaji yang tersedia sebagai acuan. Hubungi HRD.' }));
+						return;
+					}
+					buatTampilanHitungGaji(profiles, dari + '|' + sampai, dataLembur, calcOutput, tarifKhususOverride, function (nilai) {
+						tarifKhususOverride = nilai;
+						hitungRentang();
+					});
+				}).catch(function (e) {
+					if (token !== payrollAbsensiToken) return;
+					calcStatus.className = 'alert payroll-calc-status';
+					calcStatus.textContent = 'Tidak dapat memuat data kerja: ' + pesanError(e);
+				});
+			}
+			hitungBtn.addEventListener('click', hitungRentang);
+			calcFrom.addEventListener('change', function () { if (calcFrom.value && calcTo.value && calcFrom.value > calcTo.value) calcTo.value = calcFrom.value; });
+			calcTo.addEventListener('change', function () { if (calcFrom.value && calcTo.value && calcTo.value < calcFrom.value) calcFrom.value = calcTo.value; });
+		}
+
+		pilihPeriode.addEventListener('change', tampilkanSlip);
+		pilihDivisi.addEventListener('change', tampilkanSlip);
+		cariNama.addEventListener('input', tampilkanSlip);
+		tampilkanSlip();
 	}).catch(function (e) {
 		if (pesanError(e) !== 'SESI_HABIS' && pesanError(e) !== 'PERMINTAAN_DIBATALKAN') {
 		kotak.className = 'alert';
