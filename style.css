@@ -3862,3 +3862,66 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .payroll-table td{display:flex;justify-content:space-between;gap:10px;text-align:right;white-space:normal!important;border:0!important;padding:6px 4px!important}
   .payroll-table td:before{content:attr(data-label);flex:0 0 42%;text-align:left;font-weight:800;color:var(--mut)}
 }
+
+
+/* Hitung Gaji — penyusunan ulang kontrol yang sudah ada, tanpa mengubah alur data. */
+.payroll-tabs .payroll-tab:first-child{background:#e5effb;color:#244d76;border-color:#bfd3eb}
+.payroll-tabs .payroll-tab:last-child{background:#e4f2e8;color:#245b3b;border-color:#bfdcc8}
+.payroll-tabs .payroll-tab.aktif{box-shadow:none!important;filter:saturate(1.08);border-color:currentColor}
+.payroll-tabs .payroll-tab:first-child.aktif{background:#cfe2f7;color:#173f68}
+.payroll-tabs .payroll-tab:last-child.aktif{background:#cce8d4;color:#174b2e}
+.payroll-calc-card{box-shadow:none;border-color:color-mix(in srgb,var(--line) 18%,transparent);padding:18px}
+.payroll-calc-heading{align-items:center;margin-bottom:14px}
+.payroll-calc-heading h3{font-size:1.08rem}
+.payroll-calc-filter{display:grid;gap:12px;margin:0 0 14px;padding:14px;border:1px solid color-mix(in srgb,var(--line) 16%,transparent);border-radius:var(--ui-r);background:var(--bg)}
+.payroll-date-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.payroll-date-presets .payroll-date-preset{min-width:0;min-height:36px;padding:7px 9px;border:1px solid transparent;border-radius:9px;box-shadow:none!important;font-size:.82rem;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap}
+.payroll-date-presets .preset-kemarin{background:#e7eaf0;color:#35445a;border-color:#cbd2dc}
+.payroll-date-presets .preset-hari-ini{background:#dcecfb;color:#24577e;border-color:#b9d5ed}
+.payroll-date-presets .preset-7hari{background:#e2f1e6;color:#285d3d;border-color:#c0dfc9}
+.payroll-date-presets .preset-bulan-ini{background:#fff0d8;color:#79521d;border-color:#efd6a8}
+.payroll-date-presets .preset-bulan-lalu{background:#eee7f8;color:#59417b;border-color:#d7c8eb}
+.payroll-date-presets .payroll-date-preset:hover,
+.payroll-date-presets .payroll-date-preset.aktif{filter:brightness(.96);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor!important}
+.payroll-calc-fields{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr)) minmax(140px,1fr) minmax(180px,1.3fr) auto;align-items:end;gap:10px}
+.payroll-calc-fields .field{min-width:0;gap:5px}
+.payroll-calc-fields input,.payroll-calc-fields select{min-width:0;width:100%;min-height:38px}
+.payroll-calc-fields .payroll-run{min-height:38px;padding:7px 16px;background:#244f79;color:#fff;border-color:#244f79;box-shadow:none!important;white-space:nowrap}
+.payroll-calc-status{min-height:0;margin:0 0 12px;color:var(--mut);font-size:.82rem;font-weight:600}
+.payroll-calc-status:empty{display:none}
+.payroll-calc-status.loading{padding:8px 0}
+.payroll-summary{margin-top:12px}
+.payroll-table-section{margin-top:18px}
+.payroll-table-section h3{margin-bottom:10px}
+:root[data-theme="dark"] .payroll-calc-filter{background:#111820;border-color:#34414b}
+:root[data-theme="dark"] .payroll-date-presets .preset-kemarin{background:#303946;color:#d9e1eb;border-color:#4b5868}
+:root[data-theme="dark"] .payroll-date-presets .preset-hari-ini{background:#20394d;color:#c7e4fa;border-color:#365d79}
+:root[data-theme="dark"] .payroll-date-presets .preset-7hari{background:#203d2d;color:#ccebd5;border-color:#38654a}
+:root[data-theme="dark"] .payroll-date-presets .preset-bulan-ini{background:#4a3920;color:#f5dfb8;border-color:#765b32}
+:root[data-theme="dark"] .payroll-date-presets .preset-bulan-lalu{background:#392d4d;color:#e4d5f7;border-color:#5d4978}
+:root[data-theme="dark"] .payroll-tabs .payroll-tab:first-child{background:#26384a;color:#d4e7fa;border-color:#405b76}
+:root[data-theme="dark"] .payroll-tabs .payroll-tab:last-child{background:#263d30;color:#d2edda;border-color:#456a51}
+:root[data-theme="dark"] .payroll-tabs .payroll-tab:first-child.aktif{background:#31516d}
+:root[data-theme="dark"] .payroll-tabs .payroll-tab:last-child.aktif{background:#315a3d}
+@media(max-width:900px){
+  .payroll-calc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .payroll-calc-fields .payroll-run{width:100%}
+}
+@media(max-width:600px){
+  .payroll-calc-card{padding:12px}
+  .payroll-calc-filter{padding:10px;gap:10px}
+  .payroll-date-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .payroll-date-presets .payroll-date-preset{min-height:34px;padding:6px 4px;font-size:11px}
+  .payroll-calc-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .payroll-calc-fields .field{width:100%}
+  .payroll-calc-fields .field:nth-child(3),
+  .payroll-calc-fields .field:nth-child(4),
+  .payroll-calc-fields .payroll-run{grid-column:1/-1}
+  .payroll-calc-heading{margin-bottom:10px}
+  .payroll-period-chip{font-size:.75rem;padding:4px 8px}
+}
+@media(max-width:360px){
+  .payroll-date-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .payroll-calc-fields{grid-template-columns:1fr}
+  .payroll-calc-fields .field,.payroll-calc-fields .payroll-run{grid-column:1}
+}
