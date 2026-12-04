@@ -2745,8 +2745,11 @@ function kompresFoto(file, cap, maks, opsi) {
   }
 
   /* ---------- karyawan + baris virtual (Alpha / OFF) ---------- */
-  function buatKar(nama, noAbsen, mulai, selesai, divisi) {
-    return { nama: nama || '', noAbsen: noAbsen || '', a: kunciNoAbsen(noAbsen), n: kunciLembur(nama), mulai: mulai || '', selesai: selesai || '', divisi: divisi || '' };
+  function jabatanManager(jabatan) {
+    return String(jabatan || '').trim().toLowerCase().replace(/[\s_-]+/g, ' ') === 'manager';
+  }
+  function buatKar(nama, noAbsen, mulai, selesai, divisi, jabatan) {
+    return { nama: nama || '', noAbsen: noAbsen || '', a: kunciNoAbsen(noAbsen), n: kunciLembur(nama), mulai: mulai || '', selesai: selesai || '', divisi: divisi || '', jabatan: jabatan || '' };
   }
   function muatRoster() {
     if (!lintas || rosterMuat) return;
@@ -2758,7 +2761,7 @@ function kompresFoto(file, cap, maks, opsi) {
         var nonaktif = karyawanNonaktifPabrik(k), penugasan = k.sumber === 'penugasan';
         var selesai = tglISO(penugasan ? k.tglSelesai : (nonaktif ? k.tglNonaktif : ''));
         if (nonaktif && !penugasan && !selesai) return;   // nonaktif tanpa tanggal: jangan dihitung
-        rosterData.push(buatKar(k.nama, k.noAbsen, tglISO(penugasan ? k.tglMulai : k.tglMasuk), selesai, k.divisi || divisiOrang(k.noAbsen)));
+        rosterData.push(buatKar(k.nama, k.noAbsen, tglISO(penugasan ? k.tglMulai : k.tglMasuk), selesai, k.divisi || divisiOrang(k.noAbsen), k.jabatan));
       });
       rosterVer++; gambar();
     }).catch(function () { rosterVer++; gambar(); });
@@ -2767,9 +2770,9 @@ function kompresFoto(file, cap, maks, opsi) {
      if (daftarCacheData === data && daftarCacheRosterVer === rosterVer && daftarCacheOffVer === OFF_STATE.ver && daftarCacheLintas === lintas && daftarCache) return daftarCache;
      if (!lintas) {
        var s = S.karyawan || {}, no = s.noAbsen || s.no_absen;
-       daftarCache = [buatKar(s.nama, no, tglISO(s.tglMasuk), '', divisiOrang(no) || s.divisi || '')];
+       daftarCache = jabatanManager(s.jabatan) ? [] : [buatKar(s.nama, no, tglISO(s.tglMasuk), '', divisiOrang(no) || s.divisi || '', s.jabatan)];
      } else {
-     var daftar = rosterData.slice(), ada = {}, awal = {};
+     var daftar = rosterData.filter(function (k) { return !jabatanManager(k.jabatan); }), ada = {}, awal = {};
     rosterData.forEach(function (k) { if (k.a) ada['a:' + k.a] = 1; if (k.n) ada['n:' + k.n] = 1; });
     data.forEach(function (x) {
       var a = kunciNoAbsen(x.noAbsen), n = kunciLembur(x.nama), key = a ? 'a:' + a : (n ? 'n:' + n : '');
