@@ -614,7 +614,21 @@ function kompresFoto(file, cap, maks, opsi) {
 	var req = ambilLogin();
 	if (!req) return;
 	var b = $('masuk');
+	var skeleton = $('loginLoading');
+	var ikonTemaLogin = $('loginThemeToggle');
+	function sembunyikanSkeleton() {
+		if (skeleton) {
+			skeleton.classList.add('is-leaving');
+			window.setTimeout(function () {
+				skeleton.classList.add('hidden');
+				skeleton.classList.remove('is-leaving');
+			}, 390);
+		}
+		if (ikonTemaLogin) ikonTemaLogin.classList.remove('login-loading-toggle');
+	}
 	tampilPesan('');
+	if (skeleton) { skeleton.classList.remove('hidden', 'is-leaving'); }
+	if (ikonTemaLogin) ikonTemaLogin.classList.add('login-loading-toggle');
 	b.disabled = true; b.textContent = 'Memeriksa';
 	try {
 		var res = await panggil(req.aksi, req.param);
@@ -628,7 +642,9 @@ function kompresFoto(file, cap, maks, opsi) {
 		bersihLogin();
 		bukaAplikasi();
 		mulaiHeartbeatPortal();
+		window.setTimeout(sembunyikanSkeleton, 300);
 	} catch (e) {
+		sembunyikanSkeleton();
 		tampilPesan(pesanError(e));
 	} finally {
 		b.disabled = false; b.textContent = 'Masuk ke Portal';
