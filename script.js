@@ -618,16 +618,22 @@ function kompresFoto(file, cap, maks, opsi) {
 	var ikonTemaLogin = $('loginThemeToggle');
 	function sembunyikanSkeleton() {
 		if (skeleton) {
+			skeleton.classList.remove('is-visible');
 			skeleton.classList.add('is-leaving');
 			window.setTimeout(function () {
 				skeleton.classList.add('hidden');
 				skeleton.classList.remove('is-leaving');
-			}, 390);
+			}, 410);
 		}
 		if (ikonTemaLogin) ikonTemaLogin.classList.remove('login-loading-toggle');
 	}
 	tampilPesan('');
-	if (skeleton) { skeleton.classList.remove('hidden', 'is-leaving'); }
+	if (skeleton) {
+		skeleton.classList.remove('hidden', 'is-leaving', 'is-visible');
+		window.requestAnimationFrame(function () {
+			if (!skeleton.classList.contains('is-leaving')) skeleton.classList.add('is-visible');
+		});
+	}
 	if (ikonTemaLogin) ikonTemaLogin.classList.add('login-loading-toggle');
 	b.disabled = true; b.textContent = 'Memeriksa';
 	try {
