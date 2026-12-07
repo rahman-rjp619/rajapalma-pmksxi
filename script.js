@@ -2368,7 +2368,7 @@ function kompresFoto(file, cap, maks, opsi) {
 	}
 	async function exportXlsx() {
 		if (!hakDari('karyawan').lihat) { toast('Ekspor Data Karyawan tidak diizinkan untuk akun ini.'); return; }
-		var rows = dataTerlihat();
+		var rows = dataTerlihat().filter(function (r) { return !karyawanNonaktifPabrik(r); });
 		var headers = ['Nama karyawan', 'Divisi', 'Kategori', 'NIP', 'Status', 'Tanggal masuk', 'Lama kerja'];
 		function xmlEscape(value) {
 			var teks = Array.from(String(value == null ? '' : value)).filter(function (karakter) {
@@ -2387,12 +2387,15 @@ function kompresFoto(file, cap, maks, opsi) {
 				var gambar = new Image();
 				gambar.onload = function () {
 					try {
+						var rasio = (gambar.naturalWidth && gambar.naturalHeight) ? gambar.naturalHeight / gambar.naturalWidth : 1;
+						var lebar = 256, tinggi = Math.max(1, Math.round(lebar * rasio));
+						if (tinggi > 256) { tinggi = 256; lebar = Math.max(1, Math.round(tinggi / rasio)); }
 						var kanvas = document.createElement('canvas');
-						kanvas.width = 128; kanvas.height = 128;
-						kanvas.getContext('2d').drawImage(gambar, 0, 0, 128, 128);
+						kanvas.width = lebar; kanvas.height = tinggi;
+						kanvas.getContext('2d').drawImage(gambar, 0, 0, lebar, tinggi);
 						var data = atob(kanvas.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(data.length);
 						for (var i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
-						selesai(bytes);
+						selesai({ bytes: bytes, width: lebar, height: tinggi });
 					} catch (e) { selesai(null); }
 				};
 				gambar.onerror = function () { selesai(null); };
@@ -2415,7 +2418,8 @@ function kompresFoto(file, cap, maks, opsi) {
 				var rowNo = index + 6;
 				sheetRows += '<row r="' + rowNo + '" ht="22" customHeight="1">' + values.map(function (v, i) { return cell(String.fromCharCode(65 + i) + rowNo, v, 5); }).join('') + '</row>';
 			});
-			var drawingXml = '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>76200</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="914400" cy="914400"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo PT Raja Palma" descr="Logo PT Raja Palma dari favicon"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
+			var tinggiLogo = 360000, lebarLogo = logo ? Math.round(tinggiLogo * logo.width / logo.height) : tinggiLogo;
+			var drawingXml = '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>76200</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="' + lebarLogo + '" cy="' + tinggiLogo + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo PT Raja Palma" descr="Logo PT Raja Palma dari favicon"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + lebarLogo + '" cy="' + tinggiLogo + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
 			var files = [
 				['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>'],
 				['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
@@ -2428,7 +2432,7 @@ function kompresFoto(file, cap, maks, opsi) {
 				files.push(['xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>']);
 				files.push(['xl/drawings/drawing1.xml', drawingXml]);
 				files.push(['xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/></Relationships>']);
-				files.push(['xl/media/logo.png', logo, true]);
+				files.push(['xl/media/logo.png', logo.bytes, true]);
 			}
 			var encoder = new TextEncoder();
 			function crc32(bytes) {
