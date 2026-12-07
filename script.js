@@ -2366,62 +2366,99 @@ function kompresFoto(file, cap, maks, opsi) {
 		var q = cari ? cari.value.trim().toLowerCase() : '';
 		return daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
 	}
-	function exportXlsx() {
+	async function exportXlsx() {
 		if (!hakDari('karyawan').lihat) { toast('Ekspor Data Karyawan tidak diizinkan untuk akun ini.'); return; }
 		var rows = dataTerlihat();
-		var headers = ['Nama karyawan', 'Divisi', 'Kategori', 'NIP', 'Status'];
+		var headers = ['Nama karyawan', 'Divisi', 'Kategori', 'NIP', 'Status', 'Tanggal masuk', 'Lama kerja'];
 		function xmlEscape(value) {
 			return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&apos;');
 		}
-		function cell(ref, value) {
-			return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(value) + '</t></is></c>';
+		function cell(ref, value, style) {
+			return '<c r="' + ref + '"' + (style == null ? '' : ' s="' + style + '"') + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(value) + '</t></is></c>';
 		}
-		var sheetRows = '<row r="1">' + headers.map(function (h, i) { return cell(String.fromCharCode(65 + i) + '1', h); }).join('') + '</row>';
-		rows.forEach(function (r, index) {
-			var values = [r.nama || 'Nama belum tersedia', r.divisi || 'Tanpa divisi', r.kategori || '', r.nip || '', r.status || ''];
-			var rowNo = index + 2;
-			sheetRows += '<row r="' + rowNo + '">' + values.map(function (v, i) { return cell(String.fromCharCode(65 + i) + rowNo, v); }).join('') + '</row>';
-		});
-		var files = [
-			['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
-			['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-			['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data Karyawan" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-			['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
-			['xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + sheetRows + '</sheetData></worksheet>']
-		];
-		var encoder = new TextEncoder();
-		function crc32(bytes) {
-			var crc = -1;
-			for (var i = 0; i < bytes.length; i++) {
-				crc ^= bytes[i];
-				for (var bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+		function logoPng() {
+			return new Promise(function (selesai) {
+				var tautan = document.querySelector('link[rel~="icon"]');
+				var gambar = new Image();
+				gambar.onload = function () {
+					try {
+						var kanvas = document.createElement('canvas');
+						kanvas.width = 128; kanvas.height = 128;
+						kanvas.getContext('2d').drawImage(gambar, 0, 0, 128, 128);
+						var data = atob(kanvas.toDataURL('image/png').split(',')[1]), bytes = new Uint8Array(data.length);
+						for (var i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+						selesai(bytes);
+					} catch (e) { selesai(null); }
+				};
+				gambar.onerror = function () { selesai(null); };
+				gambar.src = tautan ? tautan.href : new URL('favicon.svg', document.baseURI).href;
+			});
+		}
+		try {
+			var logo = await logoPng();
+			var akhirData = rows.length + 5;
+			var saatEkspor = new Date().toLocaleString('id-ID');
+			var sheetRows = '<row r="1" ht="32" customHeight="1">' + cell('B1', 'DIREKTORI KARYAWAN', 1) + '</row>'
+				+ '<row r="2" ht="25" customHeight="1">' + cell('B2', 'PT RAJA PALMA', 2) + '</row>'
+				+ '<row r="3" ht="22" customHeight="1">' + cell('B3', 'Data karyawan | Diekspor ' + saatEkspor + ' | ' + rows.length + ' karyawan', 3) + '</row>'
+				+ '<row r="4" ht="10" customHeight="1"/>'
+				+ '<row r="5" ht="28" customHeight="1">' + headers.map(function (h, i) { return cell(String.fromCharCode(65 + i) + '5', h, 4); }).join('') + '</row>';
+			rows.forEach(function (r, index) {
+				var values = [r.nama || 'Nama belum tersedia', r.divisi || 'Tanpa divisi', r.kategori || '', r.nip || '', r.status || '',
+					r.sumber === 'penugasan' ? '' : (r.tglMasuk ? dmy(r.tglMasuk) : ''),
+					r.sumber === 'penugasan' ? '' : lamaKerja(r.tglMasuk, karyawanNonaktifPabrik(r) ? r.tglNonaktif : '')];
+				var rowNo = index + 6;
+				sheetRows += '<row r="' + rowNo + '" ht="22" customHeight="1">' + values.map(function (v, i) { return cell(String.fromCharCode(65 + i) + rowNo, v, 5); }).join('') + '</row>';
+			});
+			var drawingXml = '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>76200</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from><xdr:ext cx="914400" cy="914400"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo PT Raja Palma" descr="Logo PT Raja Palma dari favicon"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
+			var files = [
+				['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (logo ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>'],
+				['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+				['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data Karyawan" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+				['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+				['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="16"/><name val="Calibri"/></font><font><b/><color rgb="FF17324D"/><sz val="12"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="10"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF17324D"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF2F8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD6E0E8"/></left><right style="thin"><color rgb="FFD6E0E8"/></right><top style="thin"><color rgb="FFD6E0E8"/></top><bottom style="thin"><color rgb="FFD6E0E8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+				['xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:G' + akhirData + '"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A6" sqref="A6"/></sheetView></sheetViews><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/><col min="3" max="3" width="20" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/><col min="5" max="5" width="16" customWidth="1"/><col min="6" max="6" width="17" customWidth="1"/><col min="7" max="7" width="18" customWidth="1"/></cols><sheetData>' + sheetRows + '</sheetData><mergeCells count="3"><mergeCell ref="B1:G1"/><mergeCell ref="B2:G2"/><mergeCell ref="B3:G3"/></mergeCells><autoFilter ref="A5:G' + akhirData + '"/>' + (logo ? '<drawing r:id="rId1"/>' : '') + '</worksheet>'],
+				['xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>']
+			];
+			if (logo) {
+				files.push(['xl/drawings/drawing1.xml', drawingXml]);
+				files.push(['xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.png"/></Relationships>']);
+				files.push(['xl/media/logo.png', logo, true]);
 			}
-			return (crc ^ -1) >>> 0;
-		}
-		function le(size, values) {
-			var out = new Uint8Array(size), view = new DataView(out.buffer);
-			values.forEach(function (v) { if (v.size === 2) view.setUint16(v.at, v.value, true); else view.setUint32(v.at, v.value, true); });
-			return out;
-		}
-		function join(parts) {
-			var total = parts.reduce(function (n, p) { return n + p.length; }, 0), out = new Uint8Array(total), at = 0;
-			parts.forEach(function (p) { out.set(p, at); at += p.length; });
-			return out;
-		}
-		var localParts = [], centralParts = [], localOffset = 0;
-		files.forEach(function (file) {
-			var name = encoder.encode(file[0]), data = encoder.encode(file[1]), crc = crc32(data), time = 0, date = 33;
-			var localHead = join([le(30, [{at:0,value:0x04034b50},{at:4,size:2,value:20},{at:6,size:2,value:0x0800},{at:8,size:2,value:0},{at:10,size:2,value:time},{at:12,size:2,value:date},{at:14,value:crc},{at:18,value:data.length},{at:22,value:data.length},{at:26,size:2,value:name.length},{at:28,size:2,value:0}]), name]);
-			localParts.push(localHead, data);
-			centralParts.push(join([le(46, [{at:0,value:0x02014b50},{at:4,size:2,value:20},{at:6,size:2,value:20},{at:8,size:2,value:0x0800},{at:10,size:2,value:0},{at:12,size:2,value:time},{at:14,size:2,value:date},{at:16,value:crc},{at:20,value:data.length},{at:24,value:data.length},{at:28,size:2,value:name.length},{at:30,size:2,value:0},{at:32,size:2,value:0},{at:34,size:2,value:0},{at:36,value:0},{at:42,value:localOffset}]), name]));
-			localOffset += localHead.length + data.length;
-		});
-		var central = join(centralParts), archive = join(localParts);
-		var end = le(22, [{at:0,value:0x06054b50},{at:4,size:2,value:0},{at:6,size:2,value:0},{at:8,size:2,value:files.length},{at:10,size:2,value:files.length},{at:12,value:central.length},{at:16,value:archive.length},{at:20,size:2,value:0}]);
-		var blob = new Blob([archive, central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-		var url = URL.createObjectURL(blob), link = el('a', { href: url, download: 'data-karyawan-' + isoHari() + '.xlsx' });
-		document.body.appendChild(link); link.click(); link.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-		toast('Ekspor XLSX berhasil (' + rows.length + ' karyawan).');
+			var encoder = new TextEncoder();
+			function crc32(bytes) {
+				var crc = -1;
+				for (var i = 0; i < bytes.length; i++) {
+					crc ^= bytes[i];
+					for (var bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+				}
+				return (crc ^ -1) >>> 0;
+			}
+			function le(size, values) {
+				var out = new Uint8Array(size), view = new DataView(out.buffer);
+				values.forEach(function (v) { if (v.size === 2) view.setUint16(v.at, v.value, true); else view.setUint32(v.at, v.value, true); });
+				return out;
+			}
+			function join(parts) {
+				var total = parts.reduce(function (n, p) { return n + p.length; }, 0), out = new Uint8Array(total), at = 0;
+				parts.forEach(function (p) { out.set(p, at); at += p.length; });
+				return out;
+			}
+			var localParts = [], centralParts = [], localOffset = 0;
+			files.forEach(function (file) {
+				var name = encoder.encode(file[0]), data = file[2] ? file[1] : encoder.encode(file[1]), crc = crc32(data), time = 0, date = 33;
+				var localHead = join([le(30, [{at:0,value:0x04034b50},{at:4,size:2,value:20},{at:6,size:2,value:0x0800},{at:8,size:2,value:0},{at:10,size:2,value:time},{at:12,size:2,value:date},{at:14,value:crc},{at:18,value:data.length},{at:22,value:data.length},{at:26,size:2,value:name.length},{at:28,size:2,value:0}]), name]);
+				localParts.push(localHead, data);
+				centralParts.push(join([le(46, [{at:0,value:0x02014b50},{at:4,size:2,value:20},{at:6,size:2,value:20},{at:8,size:2,value:0x0800},{at:10,size:2,value:0},{at:12,size:2,value:time},{at:14,size:2,value:date},{at:16,value:crc},{at:20,value:data.length},{at:24,value:data.length},{at:28,size:2,value:name.length},{at:30,size:2,value:0},{at:32,size:2,value:0},{at:34,size:2,value:0},{at:36,value:0},{at:42,value:localOffset}]), name]));
+				localOffset += localHead.length + data.length;
+			});
+			var central = join(centralParts), archive = join(localParts);
+			var end = le(22, [{at:0,value:0x06054b50},{at:4,size:2,value:0},{at:6,size:2,value:0},{at:8,size:2,value:files.length},{at:10,size:2,value:files.length},{at:12,value:central.length},{at:16,value:archive.length},{at:20,size:2,value:0}]);
+			var blob = new Blob([archive, central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+			var url = URL.createObjectURL(blob), link = el('a', { href: url, download: 'data-karyawan-' + isoHari() + '.xlsx' });
+			document.body.appendChild(link); link.click(); link.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+			toast('Ekspor XLSX berhasil (' + rows.length + ' karyawan).');
+		} catch (e) { toast('Ekspor XLSX gagal: ' + pesanError(e), 'error'); }
 	}
 	function barisAksi(r) {
 		var aksi = el('div', { class: 'baris-aksi direktori-actions' });
