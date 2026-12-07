@@ -2360,8 +2360,69 @@ function kompresFoto(file, cap, maks, opsi) {
 	var bisaEdit = bolehEdit('karyawan');
 	var cari = (semua || lihatDivisi) ? el('input', { type: 'search', placeholder: 'Cari nama, divisi, NIP, atau kategori', 'aria-label': 'Cari data karyawan' }) : null;
 	var count = el('p', { class: 'hitung loading', text: 'Memuat direktori' }), kotak = el('div');
-	isi.appendChild(el('div', { class: 'toolbar' }, [cari, btn('Muat ulang', '', muat)]));
+	isi.appendChild(el('div', { class: 'toolbar' }, [cari, btn('Muat ulang', '', muat), btn('Export XLSX', '', exportXlsx)]));
 	isi.appendChild(count); isi.appendChild(kotak);
+	function dataTerlihat() {
+		var q = cari ? cari.value.trim().toLowerCase() : '';
+		return daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
+	}
+	function exportXlsx() {
+		if (!hakDari('karyawan').lihat) { toast('Ekspor Data Karyawan tidak diizinkan untuk akun ini.'); return; }
+		var rows = dataTerlihat();
+		var headers = ['Nama karyawan', 'Divisi', 'Kategori', 'NIP', 'Status'];
+		function xmlEscape(value) {
+			return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&apos;');
+		}
+		function cell(ref, value) {
+			return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(value) + '</t></is></c>';
+		}
+		var sheetRows = '<row r="1">' + headers.map(function (h, i) { return cell(String.fromCharCode(65 + i) + '1', h); }).join('') + '</row>';
+		rows.forEach(function (r, index) {
+			var values = [r.nama || 'Nama belum tersedia', r.divisi || 'Tanpa divisi', r.kategori || '', r.nip || '', r.status || ''];
+			var rowNo = index + 2;
+			sheetRows += '<row r="' + rowNo + '">' + values.map(function (v, i) { return cell(String.fromCharCode(65 + i) + rowNo, v); }).join('') + '</row>';
+		});
+		var files = [
+			['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+			['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+			['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data Karyawan" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+			['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+			['xl/worksheets/sheet1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + sheetRows + '</sheetData></worksheet>']
+		];
+		var encoder = new TextEncoder();
+		function crc32(bytes) {
+			var crc = -1;
+			for (var i = 0; i < bytes.length; i++) {
+				crc ^= bytes[i];
+				for (var bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+			}
+			return (crc ^ -1) >>> 0;
+		}
+		function le(size, values) {
+			var out = new Uint8Array(size), view = new DataView(out.buffer);
+			values.forEach(function (v) { if (v.size === 2) view.setUint16(v.at, v.value, true); else view.setUint32(v.at, v.value, true); });
+			return out;
+		}
+		function join(parts) {
+			var total = parts.reduce(function (n, p) { return n + p.length; }, 0), out = new Uint8Array(total), at = 0;
+			parts.forEach(function (p) { out.set(p, at); at += p.length; });
+			return out;
+		}
+		var localParts = [], centralParts = [], localOffset = 0;
+		files.forEach(function (file) {
+			var name = encoder.encode(file[0]), data = encoder.encode(file[1]), crc = crc32(data), time = 0, date = 33;
+			var localHead = join([le(30, [{at:0,value:0x04034b50},{at:4,size:2,value:20},{at:6,size:2,value:0x0800},{at:8,size:2,value:0},{at:10,size:2,value:time},{at:12,size:2,value:date},{at:14,value:crc},{at:18,value:data.length},{at:22,value:data.length},{at:26,size:2,value:name.length},{at:28,size:2,value:0}]), name]);
+			localParts.push(localHead, data);
+			centralParts.push(join([le(46, [{at:0,value:0x02014b50},{at:4,size:2,value:20},{at:6,size:2,value:20},{at:8,size:2,value:0x0800},{at:10,size:2,value:0},{at:12,size:2,value:time},{at:14,size:2,value:date},{at:16,value:crc},{at:20,value:data.length},{at:24,value:data.length},{at:28,size:2,value:name.length},{at:30,size:2,value:0},{at:32,size:2,value:0},{at:34,size:2,value:0},{at:36,value:0},{at:42,value:localOffset}]), name]));
+			localOffset += localHead.length + data.length;
+		});
+		var central = join(centralParts), archive = join(localParts);
+		var end = le(22, [{at:0,value:0x06054b50},{at:4,size:2,value:0},{at:6,size:2,value:0},{at:8,size:2,value:files.length},{at:10,size:2,value:files.length},{at:12,value:central.length},{at:16,value:archive.length},{at:20,size:2,value:0}]);
+		var blob = new Blob([archive, central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+		var url = URL.createObjectURL(blob), link = el('a', { href: url, download: 'data-karyawan-' + isoHari() + '.xlsx' });
+		document.body.appendChild(link); link.click(); link.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+		toast('Ekspor XLSX berhasil (' + rows.length + ' karyawan).');
+	}
 	function barisAksi(r) {
 		var aksi = el('div', { class: 'baris-aksi direktori-actions' });
 		function tombolAksi(label, kelas, ikonIsi, aksiKlik) {
@@ -2403,8 +2464,7 @@ function kompresFoto(file, cap, maks, opsi) {
 	}
 	function gambar() {
 		count.classList.remove('loading');
-		var q = cari ? cari.value.trim().toLowerCase() : '';
-		var rows = daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
+		var rows = dataTerlihat();
 		count.textContent = 'Menampilkan ' + rows.length + ' dari ' + daftar.length + ' orang' + (bisaEdit ? ' · perubahan perlu persetujuan admin' : '');
 		kotak.innerHTML = ''; kotak.className = '';
 		if (!rows.length) { kotak.className = 'kosong'; kotak.textContent = daftar.length ? 'Tidak ada data yang cocok dengan pencarian.' : 'Tidak ada data yang dapat ditampilkan.'; return; }
