@@ -146,6 +146,7 @@ function muatLiburProduksi(paksa) {
     OFF_STATE.divisiByNo = normalisasiPetaNo(r && r.divisiByNo) || Object.create(null);
     OFF_STATE.hlByNo = normalisasiPetaNo(r && r.hlByNo);   // null = tidak diketahui
     OFF_STATE.siap = true; OFF_STATE.gagal = false; OFF_STATE.ver++;
+	isiKamusLiburDariSheet();
     return OFF_STATE;
   }).catch(function (e) {
     OFF_STATE.promise = null;
@@ -162,7 +163,18 @@ function resetOffState() {
   OFF_STATE.siap = false; OFF_STATE.gagal = false; OFF_STATE.ver++;
   OFF_STATE.aturan = []; OFF_STATE.divisiByNo = Object.create(null); OFF_STATE.hlByNo = null; OFF_STATE.promise = null;
 }
-
+function isiKamusLiburDariSheet() {
+  (OFF_STATE.aturan || []).forEach(function (o) {
+    if (!o || String(o.jenis || '').toLowerCase() !== 'libur' || o.cakupan === 'pegawai') return;
+    if (!(o.divisi || []).some(function (d) { return String(d).trim() === '*'; })) return;
+    var tgl = tanggalSaja(o.tanggal), alasan = String(o.alasan || '').trim();
+    if (!tgl) return;
+    var m = alasan.match(/^(libur nasional|cuti bersama)\s*:\s*(.*)$/i);
+    if (!m) return;                       // libur perusahaan lain tetap lewat jalur "tambahan"
+    if (/^cuti/i.test(m[1])) CUTI_BERSAMA[tgl] = 'Cuti Bersama ' + m[2];
+    else LIBUR_NASIONAL[tgl] = m[2];
+  });
+}
 /* Hari OFF = HANYA Off produksi / maintenance (sheet pengaturan_produksi_off).
    Minggu / libur nasional / cuti bersama / Jumat Aktiva BUKAN OFF: harinya dikosongkan (lihat infoLiburRutin). */
 /* Apakah aturan sheet (pengaturan_produksi_off) berlaku untuk karyawan ini. '*' = semua divisi. */
@@ -827,7 +839,8 @@ function kompresFoto(file, cap, maks, opsi) {
 	isi.appendChild(kotak);
 	var semuaAkses = hakDari('lembur').cakupan === 'semua';
 
-	Promise.all([api('karyawanLembur'), muatDivisiPortal()]).then(function (hasilMuat) {
+	Promise.all([api('karyawanLembur'), muatDivisiPortal(), muatLiburProduksi(false)])
+   (hasilMuat[0] dan hasilMuat[1] tidak berubah).then(function (hasilMuat) {
 		var r = hasilMuat[0];
 		kotak.remove();
 		var data = (r && r.data) || [];
@@ -1261,7 +1274,7 @@ function kompresFoto(file, cap, maks, opsi) {
 			var upah = angka(p, ['upahHarian', 'upah_harian', 'tarifHarian', 'tarif_harian']);
 			var gajiSlip = angka(p, ['nominalGaji', 'nominal_gaji']);
 			if (!upah && hari && gajiSlip) upah = gajiSlip / hari;
-			var gajiPokok = hari * upah;
+			var gajiPokok = (p.nominalGaji != null && p.nominalGaji !== '') ? (Number(p.nominalGaji) || 0) : hari * upah;
 			var jamLembur = angka(p, ['jamLembur', 'jam_lembur']);
 			var tarifLembur = angka(p, ['tarifLembur', 'tarif_lembur_per_jam', 'tarif_lembur']);
 			var jamKhusus = Math.min(jamLembur, Math.max(angka(p, ['jamLemburKhusus', 'jam_lembur_khusus', 'jamPengapalan']),
@@ -1269,13 +1282,16 @@ function kompresFoto(file, cap, maks, opsi) {
 			var jamReguler = Math.max(0, jamLembur - jamKhusus);
 			var tarifKhususData = angka(p, ['tarifLemburKhusus', 'tarif_lembur_khusus', 'tarifPengapalan']);
 			var tarifKhusus = tarifKhususData || tarifLembur;
-			var nominalReguler = jamReguler * tarifLembur;
-			var nominalKhusus = jamKhusus * tarifKhusus;
+            var nominalKhusus = Math.round(jamKhusus * tarifKhusus);
+            var nominalReguler = (p.nominalLembur != null && p.nominalLembur !== '')
+              ? Math.max(0, (Number(p.nominalLembur) || 0) - nominalKhusus)
+              : Math.round(jamReguler * tarifLembur);
 			return {
 				nama: p.nama || 'Karyawan', hari: hari, upah: upah, gaji: gajiPokok,
 				jamReguler: jamReguler, tarifReguler: tarifLembur, nominalReguler: nominalReguler,
 				jamKhusus: jamKhusus, tarifKhusus: tarifKhusus, nominalKhusus: nominalKhusus,
-				totalLembur: nominalReguler + nominalKhusus, total: gajiPokok + nominalReguler + nominalKhusus
+          		totalLembur: nominalReguler + nominalKhusus,
+          		total: (p.totalNominal != null && p.totalNominal !== '') ? (Number(p.totalNominal) || 0) : gajiPokok + nominalReguler + nominalKhusus
 			};
 		});
 		var totalGaji = rows.reduce(function (s, r) { return s + r.gaji; }, 0);
@@ -1545,7 +1561,11 @@ function kompresFoto(file, cap, maks, opsi) {
 							hariDibayar: Number(p.hari_dibayar) || 0,
 							upahHarian: Number(p.upah_harian) || 0,
 							jamLembur: Number(p.jam_lembur) || 0,
-							tarifLembur: Number(p.tarif_lembur_per_jam) || 0
+							tarifLembur: Number(p.tarif_lembur_per_jam) || 0,
+							tarifLembur: Number(p.tarif_lembur_per_jam) || 0,
+          					nominalGaji: Number(p.nominal_gaji) || 0,
+          					nominalLembur: Number(p.nominal_lembur) || 0,
+          					totalNominal: Number(p.total_nominal) || 0
 						};
 					});
 					var q = calcCari.value.trim().toLowerCase(), divisi = calcDivisi.value;
