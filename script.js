@@ -839,8 +839,11 @@ function kompresFoto(file, cap, maks, opsi) {
 	isi.appendChild(kotak);
 	var semuaAkses = hakDari('lembur').cakupan === 'semua';
 
-	Promise.all([api('karyawanLembur'), muatDivisiPortal(), muatLiburProduksi(false)])
-   (hasilMuat[0] dan hasilMuat[1] tidak berubah).then(function (hasilMuat) {
+	Promise.all([
+    api('karyawanLembur'),
+    muatDivisiPortal(),
+    muatLiburProduksi(false)
+	]).then(function (hasilMuat) {
 		var r = hasilMuat[0];
 		kotak.remove();
 		var data = (r && r.data) || [];
