@@ -36,13 +36,8 @@ a{color:#245f8f}
 .sub2{display:block;margin-top:2px;color:var(--mut);--discarded-text-scale:var(--unused-scale-sm);font-weight:500}
 .kosong{padding:26px;text-align:center;font-weight:700;color:var(--mut)}
 .loading{display:flex;align-items:center;gap:10px}
-.loading:before{content:"";width:18px;height:18px;flex:none;border:var(--bw) solid currentColor;border-right-color:transparent;border-radius:50%;animation:loadingSpin .75s linear infinite}
-.loading:after{content:"";width:18px;height:8px;flex:none;background:radial-gradient(circle,currentColor 1.5px,transparent 2px) 0 50%/6px 6px repeat-x;animation:loadingDots .9s steps(3,end) infinite}
-@keyframes loadingSpin{to{transform:rotate(360deg)}}
-@keyframes loadingDots{to{background-position:6px 50%}}
-@media(prefers-reduced-motion:reduce){
-  .loading:before,.loading:after{animation:none}
-}
+.loading:before{content:"";width:18px;height:18px;flex:none;border:var(--bw) solid currentColor;border-right-color:transparent;border-radius:50%}
+.loading:after{content:"";width:18px;height:8px;flex:none;background:radial-gradient(circle,currentColor 1.5px,transparent 2px) 0 50%/6px 6px repeat-x}
  .login-loading{position:fixed;inset:64px 0 0;z-index:4;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;background:var(--bg);color:var(--ink);opacity:0;transform:translateY(8px) scale(.995);transition:opacity .4s cubic-bezier(.22,.61,.36,1),transform .4s cubic-bezier(.22,.61,.36,1)}
    .login-loading::-webkit-scrollbar{display:none;width:0;height:0}
   .login-loading:not(.hidden){display:block}
@@ -268,12 +263,9 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .profile-photo-button{position:relative;padding:0;overflow:hidden;cursor:pointer}
  .foto-crop-guide{position:absolute;inset:0;pointer-events:none;border:var(--bw) solid #fff;border-radius:50%;background:radial-gradient(circle,transparent 69%,rgba(0,0,0,.55) 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
  .profile-photo-button.no-photo{position:relative;display:grid;place-items:center;border:3px solid var(--paper);background:#176b58;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.24)}
- .profile-photo-button.no-photo .profile-photo-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800;animation:profile-photo-initial-cycle 3s ease-in-out infinite}
-  .profile-photo-button.no-photo .profile-photo-camera-icon{position:absolute;top:50%;left:50%;display:block;width:44px;height:44px;transform:translate(-50%,-50%);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:profile-photo-camera-cycle 3s ease-in-out infinite}
-  @keyframes profile-photo-initial-cycle{0%,25%,100%{opacity:1}50%,75%{opacity:0}}
-  @keyframes profile-photo-camera-cycle{0%,25%,100%{opacity:0}50%,75%{opacity:1}}
+   .profile-photo-button.no-photo .profile-photo-initial{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800;opacity:1}
+  .profile-photo-button.no-photo .profile-photo-camera-icon{position:absolute;top:50%;left:50%;display:block;width:44px;height:44px;transform:translate(-50%,-50%);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
  :root[data-theme="dark"] .profile-photo-button.no-photo{background:#f0a353;color:#17212b}
- @media(prefers-reduced-motion:reduce){.profile-photo-button.no-photo .profile-photo-initial{animation:none;opacity:1}.profile-photo-button.no-photo .profile-photo-camera-icon{animation:none;opacity:0}}
 .profile-photo-hint{--discarded-text-scale:var(--unused-scale-sm);font-weight:700;color:var(--mut);white-space:nowrap}
 .pf-identity-name{min-width:0}
 .pf-photo-edit{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:7px;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:var(--ac);color:var(--ink);cursor:pointer}
@@ -333,15 +325,19 @@ dl.pf{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
 }
-.tema-toggle{width:42px;min-width:42px;padding:8px;background:#fff}
-.tema-toggle svg{width:19px;height:19px}
-/* Ikon tema Sun Medium / Moon Star: animasi singkat dan ringan. */
-.tema-toggle .ikon-tema{transform-origin:50% 50%;animation:temaIkonMasuk .16s ease-out both;will-change:transform,opacity}
-@keyframes temaIkonMasuk{from{opacity:.35;transform:rotate(-35deg) scale(.72)}to{opacity:1;transform:rotate(0) scale(1)}}
-/* Saat tema diganti di ponsel, hentikan transisi dekoratif massal agar repaint lebih ringan. */
-@media(max-width:800px){html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important;animation-play-state:paused!important}html.theme-switching .tema-toggle .ikon-tema{animation-play-state:running!important}}
-@media(prefers-reduced-motion:reduce){.tema-toggle .ikon-tema{animation:none!important}}
-:root[data-theme="dark"]{color-scheme:dark;--bad:#5b383b;--ok:#294b37;--warn:#554a27}
+ .tema-toggle{width:42px;min-width:42px;padding:8px;background:#fff}
+ .tema-toggle svg{width:19px;height:19px}
+ :root.theme-switching body,:root.theme-switching #app,:root.theme-switching .bar,:root.theme-switching nav,:root.theme-switching main,
+ :root.theme-switching .card,:root.theme-switching .panel,:root.theme-switching .stat,:root.theme-switching .info,:root.theme-switching .tabelbungkus,
+ :root.theme-switching .riw,:root.theme-switching .bukti,:root.theme-switching .drop,:root.theme-switching .profile-toggle,:root.theme-switching .profile-menu,
+ :root.theme-switching .menu-pop,:root.theme-switching .modal,:root.theme-switching .modal .mf,:root.theme-switching .pf div,
+ :root.theme-switching .abs-home-card,:root.theme-switching .chk,:root.theme-switching input,:root.theme-switching select,:root.theme-switching textarea,
+ :root.theme-switching .btn,:root.theme-switching .tbl th,:root.theme-switching .tbl td,:root.theme-switching .tbl tbody tr{
+   transition:color .36s cubic-bezier(.22,.61,.36,1),background-color .36s cubic-bezier(.22,.61,.36,1),border-color .36s cubic-bezier(.22,.61,.36,1),box-shadow .36s cubic-bezier(.22,.61,.36,1)
+ }
+ 
+ :root[data-theme="dark"]{color-scheme:dark;--bad:#5b383b;--ok:#294b37;--warn:#554a27}
+
 :root[data-theme="dark"] body{color:var(--ink)}
 :root[data-theme="dark"] .card,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .info,:root[data-theme="dark"] .tabelbungkus,:root[data-theme="dark"] .riw,:root[data-theme="dark"] .bukti,:root[data-theme="dark"] .drop,:root[data-theme="dark"] .profile-toggle,:root[data-theme="dark"] .profile-menu,:root[data-theme="dark"] .menu-pop,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .modal .mf,:root[data-theme="dark"] .pf div,:root[data-theme="dark"] .abs-home-card,:root[data-theme="dark"] .chk{background:#202b34;color:var(--ink)}
 :root[data-theme="dark"] .card .top,:root[data-theme="dark"] .panel .head,:root[data-theme="dark"] .modal .mh,:root[data-theme="dark"] .pf-top{background:#293944;color:var(--ink)}
@@ -429,8 +425,7 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px color-
 :root{--tc-success:#B8F2A8;--tc-error:#FF9B9B;--tc-warning:#FFD93D;--tc-info:#7BD3EA}
 :root[data-theme="dark"]{--tc-success:#2f6b49;--tc-error:#8a3f45;--tc-warning:#7a6422;--tc-info:#2f6482}
 #toastStack{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;z-index:9999;display:flex;flex-direction:column;gap:12px;width:min(420px,calc(100vw - 24px));pointer-events:none}
-.toast{position:relative;pointer-events:auto;display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:stretch;overflow:hidden;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--ui-r);box-shadow:var(--ui-sh-pop);animation:toastIn .3s cubic-bezier(.2,.9,.3,1.15)}
-.toast.out{animation:toastOut .22s ease-in forwards}
+.toast{position:relative;pointer-events:auto;display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:stretch;overflow:hidden;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--ui-r);box-shadow:var(--ui-sh-pop)}
 .toast-success{--tc:var(--tc-success)}
 .toast-error{--tc:var(--tc-error)}
 .toast-warning{--tc:var(--tc-warning)}
@@ -440,21 +435,14 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px color-
 .toast-body{min-width:0;padding:12px 8px 17px 14px}
 .toast-title{display:block;--discarded-text-scale:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .toast-msg{margin-top:3px;--discarded-text-scale:13.5px;line-height:1.45;font-weight:500;overflow-wrap:anywhere}
-.toast-close{align-self:start;display:grid;place-items:center;width:28px;height:28px;margin:9px 9px 0 0;padding:0;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:transparent;color:inherit;cursor:pointer;transition:background .15s}
+.toast-close{align-self:start;display:grid;place-items:center;width:28px;height:28px;margin:9px 9px 0 0;padding:0;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:transparent;color:inherit;cursor:pointer}
 .toast-close:hover{background:var(--tc)}
 .toast-close svg{width:14px;height:14px;stroke-width:3}
-.toast-bar{position:absolute;left:0;bottom:0;width:100%;height:6px;background:var(--tc);border-top:var(--bw) solid var(--line);transform-origin:left;animation:toastBar 5s linear forwards}
-.toast:hover .toast-bar{animation-play-state:paused}
-@keyframes toastIn{from{opacity:0;transform:translateX(24px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes toastOut{to{opacity:0;transform:translateX(24px) scale(.96)}}
-@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.toast-bar{position:absolute;left:0;bottom:0;width:100%;height:6px;background:var(--tc);border-top:var(--bw) solid var(--line);transform-origin:left}
 @media(max-width:520px){
   #toastStack{top:calc(10px + env(safe-area-inset-top));right:12px;left:12px;width:auto}
   .toast{grid-template-columns:48px minmax(0,1fr) auto}
   .toast-msg{--discarded-text-scale:13px}
-}
-@media(prefers-reduced-motion:reduce){
-  .toast,.toast.out{animation:none}
 }
 :root[data-theme="dark"]{}
 :root[data-theme="dark"] a{color:#8fd0f0}
@@ -605,56 +593,12 @@ input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px color-
 :root[data-theme="dark"] #app.emp .tbl tbody tr:nth-child(4n+2) .btn.absensi-detail{background:#6d5f9a}
 :root[data-theme="dark"] #app.emp .tbl tbody tr:nth-child(4n+3) .btn.absensi-detail{background:#4a7a62}
 :root[data-theme="dark"] #app.emp .tbl tbody tr:nth-child(4n) .btn.absensi-detail{background:#9a6a4a}
-#app .info.loading{border-color:var(--ac);background-image:linear-gradient(110deg,transparent 25%,rgba(123,211,234,.18) 50%,transparent 75%);background-size:220% 100%;animation:dataLoadingShimmer 1.6s ease-in-out infinite}
+#app .info.loading{border-color:var(--ac);background-image:linear-gradient(110deg,transparent 25%,rgba(123,211,234,.18) 50%,transparent 75%)}
 #app .hitung.loading{color:var(--mut)}
-@keyframes dataLoadingShimmer{to{background-position-x:-220%}}
-@media(prefers-reduced-motion:reduce){
-  #app .info.loading{animation:none}
-}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes halamanMasuk{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes barisMasuk{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-@keyframes navMasuk{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-@keyframes modalMasuk{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes sheetMasuk{from{transform:translateY(100%)}to{transform:none}}
-#isi>*{animation:halamanMasuk .38s cubic-bezier(.2,.8,.2,1) backwards}
-#isi>*:nth-child(2){animation-delay:.04s}
-#isi>*:nth-child(3){animation-delay:.08s}
-#isi>*:nth-child(4){animation-delay:.12s}
-#isi>*:nth-child(5){animation-delay:.16s}
-#isi>*:nth-child(6){animation-delay:.2s}
-#isi>*:nth-child(n+7){animation-delay:.24s}
-.tbl tbody tr{animation:barisMasuk .3s ease backwards;transition:background .15s}
-.tbl tbody tr:nth-child(2){animation-delay:.03s}
-.tbl tbody tr:nth-child(3){animation-delay:.06s}
-.tbl tbody tr:nth-child(4){animation-delay:.09s}
-.tbl tbody tr:nth-child(5){animation-delay:.12s}
-.tbl tbody tr:nth-child(6){animation-delay:.15s}
-.tbl tbody tr:nth-child(7){animation-delay:.18s}
-.tbl tbody tr:nth-child(8){animation-delay:.21s}
-.tbl tbody tr:nth-child(n+9){animation-delay:.24s}
-.nav,.navtoggle{transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
-.nav:hover{transform:translateX(2px)}
-.nav[aria-current=page]{transform:none}
-.nav{animation:navMasuk .35s ease backwards}
-.nav .ik svg{transition:transform .2s}
-.nav:hover .ik svg{transform:scale(1.12)}
-.shell{transition:grid-template-columns .25s ease}
-#app nav{transition:width .25s ease}
-#app:not(.hidden){animation:fadeIn .35s ease backwards}
 #login:not(.hidden){animation:fadeIn .3s ease backwards}
 #login .card{animation:halamanMasuk .5s cubic-bezier(.2,.8,.2,1) backwards}
-.profile-menu:not(.hidden){animation:halamanMasuk .18s ease backwards}
-.overlay{animation:fadeIn .2s ease backwards}
-.modal{animation:modalMasuk .28s cubic-bezier(.2,.9,.3,1.1) backwards}
-@media(max-width:640px){
-  .modal,.modal.lebar{animation-name:sheetMasuk;animation-duration:.3s}
-}
-body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textarea,.btn{transition:background-color .25s,color .25s,border-color .25s}
-.btn{transition:background-color .25s,color .25s,border-color .25s,transform .1s,box-shadow .1s}
-@media(prefers-reduced-motion:reduce){
-  #isi>*,.tbl tbody tr,.nav,#app,#login,#login .card,.overlay,.modal,.profile-menu{animation:none!important}
-}
 .header-brand{display:flex;align-items:center;min-width:0;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 .header-brand small{display:block;font-weight:700}
 .header-brand-mark{display:grid;place-items:center;flex:none;border:var(--bw) solid var(--line);background:var(--paper);font-weight:800}
@@ -740,7 +684,7 @@ body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textare
 #app nav .brand, #app nav .navtoggle{display:none!important}
 #app nav .nav, #app.rail nav .nav{display:flex!important;margin:0}
 @media (min-width: 801px){
-  #app nav, #app.rail nav{width:240px!important;visibility:hidden!important;pointer-events:none!important;transform:translateX(-105%)!important;transition:transform .25s ease, visibility .25s ease!important}
+  #app nav, #app.rail nav{width:240px!important;visibility:hidden!important;pointer-events:none!important;transform:translateX(-105%)!important}
   #app.nav-open nav, #app.nav-open.rail nav{width:240px!important;visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important;box-shadow:none!important}
   #app main, #app.rail main{padding-left:clamp(14px, 3vw, 34px)!important}
 }
@@ -782,15 +726,12 @@ body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textare
   #app main#isi, #app.rail main#isi{display:block!important;order:1!important;grid-column:auto!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;padding:12px max(12px,env(safe-area-inset-right)) 20px max(12px,env(safe-area-inset-left))!important}
 }
 @media (max-width: 800px){
-  #app nav#menu, #app.rail nav#menu{display:flex!important;box-sizing:border-box!important;position:relative!important;inset:auto!important;order:0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:0!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:0 12px!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-8px)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:none!important;transition:max-height .28s ease, padding-top .28s ease, padding-bottom .28s ease, opacity .18s ease, transform .28s ease, visibility 0s linear .28s!important}
-  #app.nav-open nav#menu, #app.nav-open.rail nav#menu{max-height:64px!important;padding-top:8px!important;padding-bottom:8px!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateY(0)!important;transition:max-height .28s ease, padding-top .28s ease, padding-bottom .28s ease, opacity .2s ease, transform .28s ease, visibility 0s!important}
+  #app nav#menu, #app.rail nav#menu{display:flex!important;box-sizing:border-box!important;position:relative!important;inset:auto!important;order:0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:0!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:0 12px!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-8px)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:none!important}
+  #app.nav-open nav#menu, #app.nav-open.rail nav#menu{max-height:64px!important;padding-top:8px!important;padding-bottom:8px!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateY(0)!important}
   #app nav#menu::-webkit-scrollbar, #app.rail nav#menu::-webkit-scrollbar{display:none!important}
   #app nav#menu .nav, #app.rail nav#menu .nav{box-shadow:none!important;-webkit-box-shadow:none!important}
   #app nav#menu .nav .ik, #app.rail nav#menu .nav .ik{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin:0 auto!important}
   #app nav#menu .nav[aria-current="page"] .ik, #app.rail nav#menu .nav[aria-current="page"] .ik{margin:0!important}
-  @media (prefers-reduced-motion: reduce){
-    #app nav#menu, #app.nav-open nav#menu, #app.rail nav#menu, #app.nav-open.rail nav#menu{transition:none!important}
-  }
 }
 .header-brand{--discarded-text-scale:19px;gap:12px;line-height:1.2}
 .header-brand small{--discarded-text-scale:13px;letter-spacing:.12em;margin-top:4px}
@@ -855,11 +796,6 @@ body,.bar,nav,.panel,.card,.stat,.info,.modal,.tabelbungkus,input,select,textare
 :root[data-theme="dark"] .bar .header-actions .profile-menu-separator{background:#343c42}
 @media(max-width:520px){
   .bar .header-actions .profile-menu{min-width:208px}
-}
-@keyframes profileMenuMasuk{from{opacity:0;transform:translate(-50%,-7px) scale(.97)} to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.bar .header-actions .profile-menu:not(.hidden){animation:profileMenuMasuk .2s cubic-bezier(.2,.8,.2,1) both}
-@media(prefers-reduced-motion:reduce){
-  .bar .header-actions .profile-menu:not(.hidden){animation:none}
 }
 @media (min-width: 801px){
   #app nav .nav, #app.rail nav .nav{min-height:52px!important;padding:11px 14px!important;gap:13px!important;--discarded-text-scale:var(--unused-scale) !important}
@@ -1332,10 +1268,6 @@ p{line-height:1.55}
   overflow-y: auto;
   transform: none;
 }
-@keyframes profileMenuMasuk {
-  from { opacity: 0; transform: translateY(-7px) scale(.97); }
-  to { opacity: 1; transform: none; }
-}
 @supports (height: 100dvh) {
   .bar .header-actions .profile-menu { max-height: calc(100dvh - 24px); }
 }
@@ -1370,24 +1302,20 @@ p{line-height:1.55}
 :root[data-theme="dark"] #app.home-active .beranda-menu-card[data-menu-id="rekapan"] .beranda-menu-icon { background: #3e7a78 !important; }
 :root[data-theme="dark"] #app.home-active .beranda-menu-card[data-menu-id="password"] .beranda-menu-icon { background: #94505a !important; }
 
-/* Header tanpa garis pembatas; ikon tema dan profil ikut bergeser lewat animasi layout. */
+/* Header tanpa garis pembatas; kontrol menu berubah tanpa transisi layout. */
 .bar{border-bottom:0!important;box-shadow:none!important}
 .bar::after{display:none!important;content:none!important}
 .bar .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto;min-width:0;white-space:nowrap}
-.bar .header-actions #themeToggle{position:relative;flex:0 0 42px;width:42px;min-width:42px;transform:none!important;margin:0;transition:margin .28s cubic-bezier(.22,.61,.36,1)}
-.bar .header-actions .profile-wrap{position:relative;flex:0 1 auto;min-width:0;transform:none!important;transition:none!important}
-.bar .header-actions .profile-toggle{transform:none!important;max-width:min(42vw,320px);transition:max-width .28s cubic-bezier(.22,.61,.36,1)}
-.bar .header-actions #menuToggle{flex:0 0 40px;width:40px;min-width:40px;overflow:hidden;transform:none!important;opacity:1;transition:flex-basis .28s cubic-bezier(.22,.61,.36,1),width .28s cubic-bezier(.22,.61,.36,1),min-width .28s cubic-bezier(.22,.61,.36,1),padding .28s ease,border-width .28s ease,opacity .2s ease}
-@media(prefers-reduced-motion:reduce){.bar .header-actions #themeToggle,.bar .header-actions .profile-wrap,.bar .header-actions .profile-toggle,.bar .header-actions #menuToggle{transition:none!important}}
+.bar .header-actions #themeToggle{position:relative;flex:0 0 42px;width:42px;min-width:42px;transform:none!important;margin:0}
+.bar .header-actions .profile-wrap{position:relative;flex:0 1 auto;min-width:0;transform:none!important}
+.bar .header-actions .profile-toggle{transform:none!important;max-width:min(42vw,320px)}
+.bar .header-actions #menuToggle{flex:0 0 40px;width:40px;min-width:40px;overflow:hidden;transform:none!important;opacity:1}
 #app.home-active #menu{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #app.home-active .shell{display:block!important;grid-template-columns:minmax(0,1fr)!important;min-height:calc(100vh - 62px)}
 #app.home-active #menuToggle{display:flex!important;flex:0 0 0!important;width:0!important;min-width:0!important;padding-left:0!important;padding-right:0!important;border-width:0!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-/* Slot hamburger menyusut/melebar; ikon di sebelah kirinya bergerak mengikuti alur flex. */
 .bar .header-actions{margin-left:auto}
 #app.home-active .bar .header-actions #menuToggle{margin-left:0!important}
-/* Saat hamburger disembunyikan, slotnya menyusut bertahap sehingga ikon tema dan profil ikut bergeser halus. */
-.bar .header-actions #menuToggle{transition:flex-basis .3s cubic-bezier(.22,.61,.36,1),width .3s cubic-bezier(.22,.61,.36,1),min-width .3s cubic-bezier(.22,.61,.36,1),padding .3s ease,border-width .3s ease,opacity .2s ease,visibility 0s linear .3s!important}
-#app:not(.home-active) .bar .header-actions #menuToggle{visibility:visible!important;transition-delay:0s!important}
+#app:not(.home-active) .bar .header-actions #menuToggle{visibility:visible!important}
 :root:not([data-theme="dark"]) .bar,:root[data-theme="dark"] .bar{border-bottom:0!important;box-shadow:none!important}
 @media(max-width:520px){
   .bar{gap:8px;padding-left:12px;padding-right:12px}
@@ -1403,11 +1331,10 @@ p{line-height:1.55}
   .bar .header-actions{gap:5px}
   .bar .header-actions .profile-toggle{max-width:34vw}
 }
-/* Pastikan slot tombol menu benar-benar menyusut agar ikon tema dan profil ikut bergeser. */
-.bar .header-actions #menuToggle.menu-toggle-global{flex:0 0 40px!important;width:40px!important;min-width:40px!important;padding:0!important;opacity:1!important;visibility:visible!important;transition:flex-basis .3s cubic-bezier(.22,.61,.36,1),width .3s cubic-bezier(.22,.61,.36,1),min-width .3s cubic-bezier(.22,.61,.36,1),padding .3s ease,opacity .2s ease,visibility 0s linear .3s!important}
+/* Slot tombol menu langsung menyesuaikan status Beranda. */
+.bar .header-actions #menuToggle.menu-toggle-global{flex:0 0 40px!important;width:40px!important;min-width:40px!important;padding:0!important;opacity:1!important;visibility:visible!important}
 #app.home-active .bar .header-actions #menuToggle.menu-toggle-global{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 0!important;width:0!important;min-width:0!important;padding-left:0!important;padding-right:0!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-#app:not(.home-active) .bar .header-actions #menuToggle.menu-toggle-global{visibility:visible!important;transition-delay:0s!important}
-@media(prefers-reduced-motion:reduce){.bar .header-actions #menuToggle.menu-toggle-global{transition:none!important}}
+#app:not(.home-active) .bar .header-actions #menuToggle.menu-toggle-global{visibility:visible!important}
 
 /* Setiap item navigasi memiliki warna tersendiri pada mode terang. */
 :root:not([data-theme="dark"]) #app.emp nav#menu .nav[data-id="beranda"]{background:#fff1b8!important}
@@ -2819,11 +2746,6 @@ body { --discarded-text-scale: var(--unused-scale); line-height: 1.5; }
   box-shadow: var(--ui-sh-pop);
   scrollbar-width: thin;
   scrollbar-color: var(--ac) transparent;
-  animation: zyroAppearanceIn .18s ease-out;
-}
-@keyframes zyroAppearanceIn {
-  from { opacity: 0; transform: translateY(8px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .appearance-head {
   position: sticky;
@@ -4068,3 +3990,76 @@ h1, h2, h3, h4 { line-height: 1.25; }
   #isi .page-heading-icon{width:46px}
   #isi .page-heading-icon svg{width:24px;height:24px}
 }
+
+/* Transisi halaman terpusat dan kemunculan konten bertahap saat digulir. */
+@keyframes rpPageEnter{
+  from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(2px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes rpPageLeave{
+  from{opacity:1;transform:translateY(0) scale(1)}
+  to{opacity:0;transform:translateY(-6px) scale(.99)}
+}
+#isi.page-enter{animation:rpPageEnter 420ms cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 18%}
+#isi.page-leave{animation:rpPageLeave 145ms ease-in both;pointer-events:none}
+ #isi .scroll-reveal{
+   /* Keep content visible even if IntersectionObserver is delayed or unavailable. */
+   opacity:1;
+   transform:none;
+   transition:opacity 460ms cubic-bezier(.2,.7,.25,1) var(--reveal-delay,0ms),transform 460ms cubic-bezier(.2,.7,.25,1) var(--reveal-delay,0ms);
+   will-change:auto;
+ }
+ #isi .scroll-reveal.scroll-revealed{opacity:1;transform:none}
+ @media(prefers-reduced-motion:reduce){
+   #isi.page-enter,#isi.page-leave{animation:none!important}
+   #isi .scroll-reveal,#isi .scroll-reveal.scroll-revealed{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}
+ }
+
+/* Loading card: shimmer lembut, spinner beraksen, lalu fade setelah konten selesai dirender. */
+@keyframes rpSplashCardIn{
+  from{opacity:0;transform:translateY(10px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes rpLoaderSweep{
+  from{transform:translateX(0)}
+  to{transform:translateX(165%)}
+}
+@keyframes rpLoadingSpin{to{transform:rotate(360deg)}}
+@keyframes rpLoadingDots{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes rpLoadingShimmer{to{background-position:-200% 0}}
+.rp-splash-card{animation:rpSplashCardIn .55s cubic-bezier(.2,.75,.25,1) both}
+.rp-loader{height:6px;margin-top:22px;background:color-mix(in srgb,var(--ac2,#d8e4ec) 72%,transparent)}
+.rp-loader::after{width:38%;background:var(--ac,#d30101);animation:rpLoaderSweep 1.25s cubic-bezier(.45,0,.55,1) infinite alternate}
+.loading:before{animation:rpLoadingSpin .9s linear infinite}
+.loading:after{animation:rpLoadingDots .8s ease-in-out infinite}
+#app .info.loading{min-height:64px;gap:12px;overflow:hidden;border-color:color-mix(in srgb,var(--ac) 68%,var(--line));background-image:linear-gradient(105deg,transparent 28%,color-mix(in srgb,var(--ac) 20%,transparent) 48%,transparent 68%);background-size:200% 100%;animation:rpLoadingShimmer 1.65s ease-in-out infinite}
+#app .info.loading:before{width:22px;height:22px;border:2px solid color-mix(in srgb,var(--ac) 30%,transparent);border-top-color:var(--ac);border-right-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac2) 48%,transparent)}
+#app .info.loading:after{width:24px;height:8px;background:radial-gradient(circle,var(--ac) 2px,transparent 2.5px) 0 50%/8px 8px repeat-x}
+.loading-selesai{opacity:0!important;transform:translateY(-4px) scale(.99);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+.login-loading i{animation-duration:1.95s}
+
+/* Navbar: visibilitas ikut transisi agar menu tidak terpotong saat ditutup. */
+@media(min-width:801px){
+  #app nav#menu{
+    opacity:0!important;
+    transition:transform .34s cubic-bezier(.22,.7,.2,1),opacity .24s ease,visibility 0s linear .34s!important;
+  }
+  #app.nav-open nav#menu,#app.nav-open.rail nav#menu{
+    opacity:1!important;
+    transition:transform .34s cubic-bezier(.22,.7,.2,1),opacity .24s ease,visibility 0s linear 0s!important;
+  }
+}
+@media(max-width:800px){
+  #app nav#menu,#app.rail nav#menu{
+    transition:max-height .36s cubic-bezier(.22,.7,.2,1),padding .36s cubic-bezier(.22,.7,.2,1),opacity .22s ease,transform .36s cubic-bezier(.22,.7,.2,1),visibility 0s linear .36s!important;
+  }
+  #app.nav-open nav#menu,#app.nav-open.rail nav#menu{
+    transition:max-height .36s cubic-bezier(.22,.7,.2,1),padding .36s cubic-bezier(.22,.7,.2,1),opacity .22s ease,transform .36s cubic-bezier(.22,.7,.2,1),visibility 0s linear 0s!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .rp-splash-card,.rp-loader::after,.loading:before,.loading:after,.login-loading i,#app .info.loading{animation:none!important}
+  .loading-selesai{transition:none!important}
+  #app nav#menu,#app.nav-open nav#menu,#app.nav-open.rail nav#menu{transition:none!important}
+}
+
