@@ -3970,6 +3970,34 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .payroll-calc-fields .field,.payroll-calc-fields .payroll-run{grid-column:1}
 }
 
+/* Kalender libur karyawan: kartu ringkas, daftar dapat digulir, serta mengikuti tema aktif. */
+.kalender-libur-tabs{margin:18px 0 14px}
+.kalender-libur-list{display:flex;flex-direction:column;gap:10px;max-height:min(68vh,720px);overflow-y:auto;padding:3px 8px 8px 3px;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}
+.kalender-libur-list::-webkit-scrollbar{display:none}
+.kalender-libur-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:stretch;padding:12px;border:var(--bw) solid var(--line);border-radius:var(--rd);background:var(--paper);box-shadow:var(--ui-sh)}
+.kalender-libur-tanggal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:72px;padding:8px;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:var(--hd);color:var(--ink);cursor:pointer}
+.kalender-libur-tanggal:hover{background:var(--ac);transform:translateY(-1px)}
+.kalender-libur-tanggal strong{font-size:24px;line-height:1}
+.kalender-libur-tanggal span{font-size:11px;font-weight:800;text-align:center}
+.kalender-libur-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.kalender-libur-hari{font-size:14px}
+.kalender-libur-item{display:flex;align-items:flex-start;gap:7px;min-width:0;font-size:13px;line-height:1.45}
+.kalender-libur-badge{flex:none;padding:3px 7px;border:1px solid var(--line);border-radius:99px;background:#d9f1f7;font-size:10px;font-weight:800}
+.kalender-libur-item.produksi .kalender-libur-badge{background:#ffe680}
+.kalender-libur-nama{overflow-wrap:anywhere}
+.kalender-libur-empty{margin-top:2px}
+:root[data-theme="dark"] .kalender-libur-card{background:var(--paper)}
+:root[data-theme="dark"] .kalender-libur-badge{background:#244653;color:var(--ink)}
+:root[data-theme="dark"] .kalender-libur-item.produksi .kalender-libur-badge{background:#554a27;color:var(--ink)}
+@media(max-width:520px){
+  .kalender-libur-list{max-height:70vh;padding-right:3px}
+  .kalender-libur-card{grid-template-columns:62px minmax(0,1fr);gap:9px;padding:9px}
+  .kalender-libur-tanggal{min-height:64px;padding:5px}
+  .kalender-libur-tanggal strong{font-size:21px}
+  .kalender-libur-hari{font-size:13px}
+  .kalender-libur-item{flex-direction:column;gap:4px;font-size:12px}
+}
+
 /* Skeleton masuk bertahap agar perpindahan terasa lebih halus. */
 @keyframes skeletonBoxEnter {
   from { opacity: 0; transform: translateY(12px) scale(.985); }

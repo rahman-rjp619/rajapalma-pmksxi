@@ -17,8 +17,9 @@
         var IKON = {
         beranda: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
         karyawan: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14c2.6.3 4.5 2.2 4.5 5"/>',
-        absensi: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8.5 15l2.5 2.5 4.5-4.5"/>',
-        administrasi: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5M7 13h4m2 0h4M7 16h4m2 0h4"/>',
+                 absensi: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8.5 15l2.5 2.5 4.5-4.5"/>',
+         'kalender-libur': '<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/>',
+         administrasi: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5M7 13h4m2 0h4M7 16h4m2 0h4"/>',
         disiplin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/>',
         sop: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
         lembur: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1935,10 +1936,10 @@
         window.addEventListener('scroll', tutupMenu, true);
         }
 
-        var MENU_KARYAWAN = [
-        { id: 'beranda', n: 'Beranda', k: 'Menu utama' },
-        { id: 'absensi', n: 'Absensi', k: 'Riwayat & dinas luar' },
-        { id: 'lembur', n: 'Lembur', k: 'Riwayat lembur' },
+                 var MENU_KARYAWAN = [
+         { id: 'beranda', n: 'Beranda', k: 'Menu utama' },
+                  { id: 'absensi', n: 'Absensi', k: 'Riwayat, dinas luar & kalender libur' },
+         { id: 'lembur', n: 'Lembur', k: 'Riwayat lembur' },
         { id: 'rekapan', n: 'Rekapan', k: 'Ringkasan kerja dan slip' },
         { id: 'disiplin', n: 'Disiplin', k: 'Catatan disiplin' },
         { id: 'sop', n: 'SOP', k: 'Prosedur kerja' },
@@ -1946,10 +1947,10 @@
         { id: 'profil', n: 'Data Pribadi', k: 'Profil karyawan' },
         { id: 'password', n: 'Ganti Password', k: 'Keamanan akun' }
         ];
-        var HAL = {
-        beranda: renderBeranda, profil: renderProfilSendiri, karyawan: renderDirektori, absensi: renderAbsensiKaryawan,
-        disiplin: renderModulData, sop: renderModulData, lembur: renderLemburKaryawan, rekapan: renderRekapanKaryawan, password: renderGantiPassword
-        };
+                 var HAL = {
+                  beranda: renderBeranda, profil: renderProfilSendiri, karyawan: renderDirektori, absensi: renderAbsensiKaryawan,
+         disiplin: renderModulData, sop: renderModulData, lembur: renderLemburKaryawan, rekapan: renderRekapanKaryawan, password: renderGantiPassword
+         };
         function hakDari(id) {
         return S.hak.filter(function (h) { return h.menuId === id; })[0]
           || { lihat: false, cakupan: 'sendiri', tambah: false, edit: false, hapus: false };
@@ -1964,7 +1965,7 @@
         function bolehHapus(id) { return boleh(id, 'hapus'); }
         function bolehTambah(id) { return boleh(id, 'tambah'); }
         function labelPeran() { return 'Karyawan · ' + ((S.karyawan && S.karyawan.nama) || ''); }
-        function daftarMenu() { return MENU_KARYAWAN.filter(function (m) { if (m.id === 'beranda') return true; var hak = hakDari(m.id); return m.id !== 'profil' && m.id !== 'password' && hak.lihat; }); }
+                                   function daftarMenu() { return MENU_KARYAWAN.filter(function (m) { if (m.id === 'beranda') return true; var hak = hakDari(m.id); return m.id !== 'profil' && m.id !== 'password' && hak.lihat; }); }
         function halamanAwal(daftar) {
         if (S.karyawan && S.karyawan.wajibGantiPassword) return 'password';
         return 'beranda';
@@ -1993,9 +1994,10 @@
         riwayatMenu = berikutnya;
         indeksRiwayatMenu = indeksBaru;
         }
-        function pilih(id, dariRiwayat) {
-        if (S.karyawan && S.karyawan.wajibGantiPassword && id !== 'password') { toast('Ganti password terlebih dahulu.'); return; }
-        if (id !== 'beranda' && id !== 'password' && id !== 'profil' && !hakDari(id).lihat) { toast('Menu ini tidak diizinkan untuk akun Anda.'); return; }
+                 function pilih(id, dariRiwayat) {
+         if (id === 'kalender-libur') { absHomeK = false; absTabK = 'libur'; id = 'absensi'; }
+         if (S.karyawan && S.karyawan.wajibGantiPassword && id !== 'password') { toast('Ganti password terlebih dahulu.'); return; }
+                  if (id !== 'beranda' && id !== 'password' && id !== 'profil' && !hakDari(id).lihat) { toast('Menu ini tidak diizinkan untuk akun Anda.'); return; }
         if (!dariRiwayat) simpanNavigasiMenu(id);
         if (pengendaliHalaman) pengendaliHalaman.abort();
         pengendaliHalaman = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -2011,7 +2013,7 @@
           navAktif.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         }
         tutupMenu();
-        if (id === 'absensi') absHomeK = true;
+                 if (id === 'absensi' && !absTanggalTujuan && absTabK !== 'libur') absHomeK = true;
         var fn = HAL[id];
         if (fn) fn(id);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -2758,29 +2760,33 @@
         }
         }
 
-        var absTabK = 'cek';
-        var absHomeK = true;
-        function renderAbsensiKaryawan() {
-        var hak = hakDari('absensi');
-        if (!hak.tambah) absTabK = 'cek';
-        if (absHomeK) {
-          var isiHome = halaman('Absensi', 'Pilih fitur absensi yang ingin dibuka.');
-          var pilihan = el('div', { class: 'abs-home-grid' });
-          pilihan.appendChild(kartuPilihanAbsensi('Cek Absensi', 'Lihat riwayat kehadiran dan lembur milik Anda.', 'cek', IKON.absensi, function () { absTabK = 'cek'; absHomeK = false; renderAbsensiKaryawan(); }));
-          if (hak.tambah) pilihan.appendChild(kartuPilihanAbsensi('Input Absensi', 'Catat kehadiran dinas luar dengan foto bukti.', 'input', IKON.kamera, function () { absTabK = 'dinas'; absHomeK = false; renderAbsensiKaryawan(); }));
-          isiHome.appendChild(pilihan);
-          return;
-        }
-        var isi = halaman('Absensi', 'Periksa riwayat kehadiran' + (hak.tambah ? ' atau catat absensi dinas luar.' : ' pribadi Anda.'));
-        if (hak.tambah) {
-          var tabs = el('div', { class: 'tabs' });
-          [['cek', 'Cek Absensi'], ['dinas', 'Absen Dinas Luar']].forEach(function (t) {
-          tabs.appendChild(btn(t[1], absTabK === t[0] ? 'primary' : '', function () { absTabK = t[0]; renderAbsensiKaryawan(); }));
-          });
-          isi.appendChild(tabs);
-        }
-        if (absTabK === 'dinas') absDinasKaryawan(isi);
-      else {
+                 var absTabK = 'cek';
+         var absHomeK = true;
+         var absTanggalTujuan = '';
+         function renderAbsensiKaryawan() {
+         var hak = hakDari('absensi');
+                  if (absTanggalTujuan) { absHomeK = false; absTabK = 'cek'; }
+         if (!hak.tambah && absTabK === 'dinas') absTabK = 'cek';
+         if (absHomeK) {
+           var isiHome = halaman('Absensi', 'Pilih fitur absensi yang ingin dibuka.');
+           var pilihan = el('div', { class: 'abs-home-grid' });
+           if (hak.tambah) pilihan.appendChild(kartuPilihanAbsensi('Input Absensi', 'Catat kehadiran dinas luar dengan foto bukti.', 'input', IKON.kamera, function () { absTabK = 'dinas'; absHomeK = false; renderAbsensiKaryawan(); }));
+           pilihan.appendChild(kartuPilihanAbsensi('Cek Absensi', 'Lihat riwayat kehadiran dan lembur milik Anda.', 'cek', IKON.absensi, function () { absTabK = 'cek'; absHomeK = false; renderAbsensiKaryawan(); }));
+           pilihan.appendChild(kartuPilihanAbsensi('Kalender Libur', 'Lihat libur nasional, cuti bersama, dan Off produksi.', 'kalender-libur', IKON['kalender-libur'], function () { absTabK = 'libur'; absHomeK = false; renderAbsensiKaryawan(); }));
+           isiHome.appendChild(pilihan);
+           return;
+         }
+         var isi = halaman('Absensi', 'Periksa riwayat kehadiran' + (hak.tambah ? ' atau catat absensi dinas luar.' : ' pribadi Anda.'));
+         var tabs = el('div', { class: 'tabs absensi-subtabs', role: 'tablist', 'aria-label': 'Fitur Absensi' });
+         (hak.tambah ? [['dinas', 'Input Absensi']] : []).concat([['cek', 'Cek Absensi'], ['libur', 'Kalender Libur']]).forEach(function (t) {
+           var tab = btn(t[1], absTabK === t[0] ? 'primary' : '', function () { absTabK = t[0]; renderAbsensiKaryawan(); });
+           tab.setAttribute('role', 'tab'); tab.setAttribute('aria-selected', String(absTabK === t[0]));
+           tabs.appendChild(tab);
+         });
+         isi.appendChild(tabs);
+         if (absTabK === 'libur') renderKalenderLibur(isi);
+         else if (absTabK === 'dinas') absDinasKaryawan(isi);
+         else {
         var tunggu = el('div', { class: 'info loading', text: 'Memuat kalender kerja' });
         isi.appendChild(tunggu);
         muatLiburProduksi(true).then(function () {
@@ -2792,11 +2798,90 @@
         }
         // Libur nasional & cuti bersama 2026 (SKB 3 Menteri). Tambah/ubah tanggal di sini bila ada perubahan atau tahun baru.
         var LIBUR_NASIONAL = {'2026-01-01':'Tahun Baru Masehi','2026-01-16':'Isra Mikraj','2026-02-17':'Tahun Baru Imlek','2026-03-19':'Hari Suci Nyepi','2026-03-21':'Idul Fitri 1447 H','2026-03-22':'Idul Fitri 1447 H','2026-04-03':'Wafat Yesus Kristus','2026-04-05':'Paskah','2026-05-01':'Hari Buruh','2026-05-14':'Kenaikan Yesus Kristus','2026-05-27':'Idul Adha','2026-05-31':'Hari Raya Waisak','2026-06-01':'Hari Lahir Pancasila','2026-06-16':'Tahun Baru Islam 1448 H','2026-08-17':'Hari Kemerdekaan RI','2026-08-25':'Maulid Nabi','2026-12-25':'Hari Raya Natal'};
-        var CUTI_BERSAMA = {'2026-02-16':'Cuti Bersama Imlek','2026-03-18':'Cuti Bersama Nyepi','2026-03-20':'Cuti Bersama Idul Fitri','2026-03-23':'Cuti Bersama Idul Fitri','2026-03-24':'Cuti Bersama Idul Fitri','2026-05-15':'Cuti Bersama Kenaikan Yesus Kristus','2026-05-28':'Cuti Bersama Idul Adha','2026-12-24':'Cuti Bersama Natal'};
-        function absCekKaryawan(isi) {
-      var hak = hakDari('absensi'), lintas = hak.cakupan === 'semua' || hak.cakupan === 'divisi';
-      var now = new Date(), bulan = new Date(now.getFullYear(), now.getMonth(), 1);
-      var data = [], dipilih = '', akhirDipilih = '', cache = {}, cacheBulanPenuh = {}, reqId = 0;
+                 var CUTI_BERSAMA = {'2026-02-16':'Cuti Bersama Imlek','2026-03-18':'Cuti Bersama Nyepi','2026-03-20':'Cuti Bersama Idul Fitri','2026-03-23':'Cuti Bersama Idul Fitri','2026-03-24':'Cuti Bersama Idul Fitri','2026-05-15':'Cuti Bersama Kenaikan Yesus Kristus','2026-05-28':'Cuti Bersama Idul Adha','2026-12-24':'Cuti Bersama Natal'};
+                   function renderKalenderLibur(isi) {
+          if (!isi) isi = halaman('Absensi', 'Periksa riwayat kehadiran, input dinas luar, dan kalender libur.');
+          isi.appendChild(el('h3', { class: 'sec kalender-libur-heading', text: 'Kalender Libur' }));
+          isi.appendChild(el('p', { class: 'sub kalender-libur-description', text: 'Jadwal libur nasional, cuti bersama, dan Off produksi. Pilih tanggal untuk melihat absensi pada hari tersebut.' }));
+         var tabs = el('div', { class: 'tabs kalender-libur-tabs', role: 'tablist', 'aria-label': 'Kelompok tanggal libur' });
+         var daftar = el('div', { class: 'kalender-libur-list', role: 'list' });
+         var loading = el('div', { class: 'info loading', text: 'Memuat jadwal libur…' });
+         var aktif = 'akan-datang', acara = [];
+         var hariIni = isoHari(new Date());
+         isi.appendChild(tabs); isi.appendChild(daftar); isi.appendChild(loading);
+         function labelTanggal(iso) {
+           var bagian = iso.split('-');
+           var t = new Date(Number(bagian[0]), Number(bagian[1]) - 1, Number(bagian[2]));
+           return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(t);
+         }
+         function kumpulkan() {
+           var peta = Object.create(null);
+           function tambah(tgl, jenis, nama, detail) {
+             if (!tgl) return;
+             (peta[tgl] = peta[tgl] || []).push({ jenis: jenis, nama: nama, detail: detail || '' });
+           }
+           Object.keys(LIBUR_NASIONAL).forEach(function (tgl) { tambah(tgl, 'nasional', LIBUR_NASIONAL[tgl], 'Libur nasional'); });
+           Object.keys(CUTI_BERSAMA).forEach(function (tgl) { tambah(tgl, 'nasional', CUTI_BERSAMA[tgl], 'Cuti bersama'); });
+           (OFF_STATE.aturan || []).forEach(function (o) {
+             if (!o || String(o.jenis || '').toLowerCase() === 'libur') return;
+             var tgl = tanggalSaja(o.tanggal);
+             var cakupan = o.cakupan === 'pegawai' ? ((o.noAbsen || []).length + ' karyawan') : ((o.divisi || []).map(function (d) { return d === '*' ? 'Semua divisi' : d; }).join(', ') || 'Divisi terkait');
+             tambah(tgl, 'produksi', o.alasan || 'Off produksi', cakupan);
+           });
+           acara = Object.keys(peta).sort().map(function (tgl) { return { tanggal: tgl, item: peta[tgl] }; });
+         }
+         function gambar() {
+           tabs.innerHTML = '';
+           var datang = acara.filter(function (x) { return x.tanggal >= hariIni; });
+           var lewat = acara.filter(function (x) { return x.tanggal < hariIni; });
+           [['akan-datang', 'Akan Datang', datang.length], ['sudah-lewat', 'Sudah Lewat', lewat.length]].forEach(function (t) {
+             var b = btn(t[1] + ' (' + t[2] + ')', aktif === t[0] ? 'primary' : '');
+             b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(aktif === t[0]));
+             b.addEventListener('click', function () { aktif = t[0]; gambar(); });
+             tabs.appendChild(b);
+           });
+           var pilihan = aktif === 'akan-datang' ? datang : lewat;
+           daftar.innerHTML = '';
+           if (!pilihan.length) {
+             daftar.appendChild(el('div', { class: 'info kalender-libur-empty', text: aktif === 'akan-datang' ? 'Belum ada jadwal libur mendatang.' : 'Belum ada jadwal libur yang terlewat.' }));
+             return;
+           }
+           pilihan.forEach(function (ac) {
+             var kartu = el('article', { class: 'kalender-libur-card', role: 'listitem' });
+             var tanggal = el('button', { type: 'button', class: 'kalender-libur-tanggal', title: 'Buka absensi tanggal ' + labelTanggal(ac.tanggal) });
+             tanggal.appendChild(el('strong', { text: ac.tanggal.slice(8, 10) }));
+             tanggal.addEventListener('click', function () {
+                               absTanggalTujuan = ac.tanggal;
+                absHomeK = false; absTabK = 'cek';
+                pilih('absensi');
+             });
+             var rincian = el('div', { class: 'kalender-libur-copy' }, [el('strong', { class: 'kalender-libur-hari', text: labelTanggal(ac.tanggal) })]);
+             ac.item.forEach(function (it) {
+               rincian.appendChild(el('div', { class: 'kalender-libur-item ' + it.jenis }, [
+                 el('span', { class: 'kalender-libur-badge', text: it.jenis === 'produksi' ? 'Off Produksi' : it.detail }),
+                 el('span', { class: 'kalender-libur-nama', text: it.nama + (it.detail && it.jenis === 'produksi' ? ' · ' + it.detail : '') })
+               ]));
+             });
+             kartu.appendChild(tanggal); kartu.appendChild(rincian);
+             daftar.appendChild(kartu);
+           });
+         }
+         muatLiburProduksi(false).then(function () {
+           if (!loading.isConnected) return;
+           kumpulkan(); loading.remove(); gambar();
+         }).catch(function (e) {
+           if (!loading.isConnected) return;
+           loading.className = 'alert'; loading.textContent = pesanError(e);
+         });
+         }
+         function absCekKaryawan(isi) {
+             var hak = hakDari('absensi'), lintas = hak.cakupan === 'semua' || hak.cakupan === 'divisi';
+       var targetDate = absTanggalTujuan;
+       absTanggalTujuan = '';
+       var now = new Date(), tanggalAwalKalender = targetDate ? new Date(targetDate + 'T00:00:00') : now;
+       var bulan = new Date(tanggalAwalKalender.getFullYear(), tanggalAwalKalender.getMonth(), 1);
+       var pilihAwal = targetDate;
+       var data = [], dipilih = '', akhirDipilih = '', cache = {}, cacheBulanPenuh = {}, reqId = 0;
       var muatAwal = true, rentangAwal = null;
         var idxAktif = {}, kalenderKunciRender = '', kalenderDataRender = null;
       var dataIndexSource = null, dataIndexCache = null;
@@ -3181,10 +3266,10 @@
         }
       }
       async function muat() {
-        var kunci = ym(bulan), dari = kunci + '-01', sampai = kunci + '-' + p2(new Date(bulan.getFullYear(), bulan.getMonth() + 1, 0).getDate());
-        var blnDari = dari, blnSampai = sampai;
-        var token = ++reqId;
-        dipilih = ''; akhirDipilih = '';
+                 var kunci = ym(bulan), dari = kunci + '-01', sampai = kunci + '-' + p2(new Date(bulan.getFullYear(), bulan.getMonth() + 1, 0).getDate());
+         var blnDari = dari, blnSampai = sampai;
+         var token = ++reqId;
+         dipilih = pilihAwal || ''; akhirDipilih = dipilih; pilihAwal = '';
         if (cacheBulanPenuh[kunci]) {
         data = cache[kunci];
         rentangData = { dari: blnDari, sampai: blnSampai };
@@ -3193,7 +3278,7 @@
         gambar();
         return;
         }
-        var awal = muatAwal && kunci === ym(new Date());
+                 var awal = muatAwal && kunci === ym(new Date()) && !dipilih;
         if (awal) {
         var hariIni = new Date();
         var tanggalAwal = new Date(hariIni.getFullYear(), hariIni.getMonth(), hariIni.getDate() - 13);
