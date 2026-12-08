@@ -4021,3 +4021,50 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .login-loading .skeleton-section-heading,
   .login-loading .skeleton-menu-card { animation:none; }
 }
+
+/* Judul modul: ikon dalam wadah persegi dengan judul dan keterangan sejajar. */
+#isi .page-heading{
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr);
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:3px 14px;
+  margin:0 0 18px;
+}
+#isi .page-heading-icon{
+  grid-column:1;
+  grid-row:1 / span 2;
+  width:54px;
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  border:var(--bw) solid var(--line);
+  border-radius:var(--ui-r);
+  background:var(--hd);
+  color:var(--ink);
+  box-shadow:var(--ui-sh);
+}
+#isi .page-heading-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#isi .page-heading h2{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+#isi .page-heading h2::before{display:none!important}
+#isi .page-heading .sub{
+  grid-column:2;
+  grid-row:2;
+  min-width:0;
+  margin:0;
+  line-height:1.45;
+}
+@media(max-width:520px){
+  #isi .page-heading{grid-template-columns:46px minmax(0,1fr);gap:3px 11px;margin-bottom:16px}
+  #isi .page-heading-icon{width:46px}
+  #isi .page-heading-icon svg{width:24px;height:24px}
+}

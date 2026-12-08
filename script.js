@@ -10,6 +10,9 @@
         var portalAnalyticsTimer = null;
         var portalAnalyticsSedangKirim = false;
         var pengendaliHalaman = null;
+        var animasiNavigasiHalaman = null;
+        var nomorTransisiHalaman = 0;
+        var halamanTerpasang = null;
         var riwayatMenuSiap = false;
         var riwayatMenu = [];
         var indeksRiwayatMenu = -1;
@@ -73,8 +76,15 @@
         function halaman(judul, sub) {
         var isi = $('isi');
         isi.innerHTML = '';
-        isi.appendChild(el('h2', { text: judul }));
-        if (sub) isi.appendChild(el('p', { class: 'sub', text: sub }));
+        var navAktif = document.querySelector('.nav[aria-current="page"]');
+        var menuId = navAktif ? navAktif.dataset.id : '';
+        var isiIkon = menuId === 'absensi' ? IKON.absensi : (IKON[menuId] || IKON.beranda);
+        var heading = el('div', { class: 'page-heading' }, [
+          el('span', { class: 'page-heading-icon', 'aria-hidden': 'true' }, [ikon(isiIkon)]),
+          el('h2', { text: judul })
+        ]);
+        if (sub) heading.appendChild(el('p', { class: 'sub', text: sub }));
+        isi.appendChild(heading);
         return isi;
         }
         function panelEl(judul, kanan, kids) {
@@ -2014,10 +2024,49 @@
         }
         tutupMenu();
                  if (id === 'absensi' && !absTanggalTujuan && absTabK !== 'libur') absHomeK = true;
-        var fn = HAL[id];
-        if (fn) fn(id);
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        }
+                 var fn = HAL[id];
+         var isiHalaman = $('isi');
+         var nomorTransisi = ++nomorTransisiHalaman;
+         var animasiSebelumnya = animasiNavigasiHalaman;
+         if (animasiSebelumnya) {
+           animasiNavigasiHalaman = null;
+           animasiSebelumnya.cancel();
+         }
+         var kurangiGerakan = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+         var bolehAnimasi = !kurangiGerakan && isiHalaman && typeof isiHalaman.animate === 'function'
+           && !$('app').classList.contains('hidden');
+         function renderHalaman(animasiMasuk) {
+           if (nomorTransisi !== nomorTransisiHalaman) return;
+           if (fn) fn(id);
+           halamanTerpasang = id;
+           window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+           if (animasiMasuk && bolehAnimasi) {
+             // Animasi pada kontainer; animasi stagger isi yang sudah ada tetap berjalan terpisah.
+                           var masuk = isiHalaman.animate([
+                { opacity: 0, transform: 'scale(.96)' },
+                { opacity: 1, transform: 'scale(1)' }
+              ], { duration: 300, easing: 'cubic-bezier(.2,.75,.25,1)' });
+             animasiNavigasiHalaman = masuk;
+             masuk.onfinish = function () {
+               if (animasiNavigasiHalaman === masuk) animasiNavigasiHalaman = null;
+             };
+           }
+         }
+         if (bolehAnimasi && halamanTerpasang !== null && halamanTerpasang !== id) {
+                       var keluar = isiHalaman.animate([
+              { opacity: 1, transform: 'scale(1)' },
+              { opacity: 0, transform: 'scale(.96)' }
+            ], { duration: 160, easing: 'cubic-bezier(.4,0,.8,.4)' });
+           animasiNavigasiHalaman = keluar;
+           keluar.onfinish = function () {
+             if (nomorTransisi !== nomorTransisiHalaman) return;
+             animasiNavigasiHalaman = null;
+             renderHalaman(true);
+           };
+         } else {
+           renderHalaman(bolehAnimasi && halamanTerpasang !== null);
+         }
+         }
         function ambilLogin() {
         var u = $('employeeUsername').value.trim(), pw = $('employeePassword').value;
         if (!u || !pw) { tampilPesan('Isi nomor absen dan password.'); return null; }
