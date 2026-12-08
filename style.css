@@ -94,7 +94,7 @@ a{color:#245f8f}
 .login-header-title{min-width:0;--discarded-text-scale:14px;font-weight:900;line-height:1.2;letter-spacing:-.02em}
 .login-header-title small{display:block;margin-top:3px;--discarded-text-scale:10px;font-weight:700;letter-spacing:.08em;color:var(--mut)}
 .login-header .tema-toggle{width:42px;height:42px;min-width:42px;padding:8px;box-shadow:var(--ui-sh)}
-.login-forgot{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--ink);--discarded-text-scale:var(--unused-scale-ctl);font-weight:800;text-align:right;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+ .login-forgot{display:inline-flex;width:max-content;justify-self:end;padding:0;border:0;background:transparent;color:var(--ink);--discarded-text-scale:var(--unused-scale-ctl);font-weight:800;text-align:right;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .forgot-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.58)}
 .forgot-dialog{width:min(100%,390px);padding:22px;border:var(--bw) solid var(--line);border-radius:var(--ui-r);background:var(--paper);box-shadow:var(--ui-sh-pop)}
 .forgot-dialog h3{--discarded-text-scale:22px}
@@ -2269,7 +2269,7 @@ input,textarea,select,[contenteditable="true"],[contenteditable=""]{-webkit-user
 @media (max-width: 620px) {
   #isi .abs-kal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #isi .abs-kal-stat:first-child,
-  #isi .abs-kal-stat:last-child { grid-column: span 2; }
+  #isi .abs-kal-stat:last-child { grid-column: auto; }
 }
 
 /* Warna status OFF (kotak statistik, titik kalender, label detail) */
