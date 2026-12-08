@@ -3078,6 +3078,15 @@
       }
 
       /* ---------- kategori status ---------- */
+      function labelDetailAbsensi(x, kat) {
+        var keterangan = String(x.keterangan || '').trim().toLowerCase();
+        var status = String(x.status || '').trim().toLowerCase();
+        var sumber = keterangan || status;
+        if (/\bcuti\b/.test(sumber)) return 'Cuti';
+        if (/\bsakit\b/.test(sumber)) return 'Sakit';
+        if (/\bizin\b/.test(sumber)) return 'Izin';
+        return LBL[kat];
+      }
       function kategori(x) {
         if (x._kat) return x._kat;                                  // baris virtual (Alpha / OFF) sudah pasti
         var s = String(x.status || '').toLowerCase(), g = s + ' ' + String(x.keterangan || '').toLowerCase();
@@ -3285,7 +3294,7 @@
         rs.slice(0, BATAS_KARTU).forEach(function (item) {
         var x = item.data, k = item.kat, kartu = el('article', { class: 'abs-kal-record' });
         var tampilTanggal = !batas || batas[0] !== batas[1];
-        kartu.appendChild(el('div', { class: 'abs-kal-record-top' }, [el('strong', { text: (lintas ? ((x.nama || 'Karyawan') + (x.noAbsen ? ' · No. absen ' + x.noAbsen : '')) : 'Absensi Anda') + (tampilTanggal ? ' · ' + tglTeks(item.tanggal) : '') }), el('span', { class: 'abs-kal-pill ' + k, text: LBL[k] })]));
+        kartu.appendChild(el('div', { class: 'abs-kal-record-top' }, [el('strong', { text: (lintas ? ((x.nama || 'Karyawan') + (x.noAbsen ? ' · No. absen ' + x.noAbsen : '')) : 'Absensi Anda') + (tampilTanggal ? ' · ' + tglTeks(item.tanggal) : '') }), el('span', { class: 'abs-kal-pill ' + k, text: labelDetailAbsensi(x, k) })]));
         if (x._virtual) {
           kartu.appendChild(el('p', { class: 'abs-kal-note', text: x._ket || 'Tidak ada catatan absensi pada hari kerja ini.' }));
         } else {
@@ -3293,6 +3302,7 @@
           [['Masuk', x.jamMasuk], ['Pulang', x.jamPulang], ['Lembur', nilaiLembur(x, item.tanggal)]].forEach(function (f) { meta.appendChild(el('div', null, [el('span', { text: f[0] }), el('strong', { text: String(f[1] == null || f[1] === '' ? '—' : f[1]) })])); });
           kartu.appendChild(meta);
           if (x.status) kartu.appendChild(el('p', { class: 'abs-kal-note', text: 'Status sumber: ' + x.status }));
+          if (x.keterangan) kartu.appendChild(el('p', { class: 'abs-kal-note', text: 'Keterangan: ' + x.keterangan }));
           if (k === 'off') {
           var oi = infoHariOff(item.tanggal, karDari(x));
           if (oi) kartu.appendChild(el('p', { class: 'abs-kal-note', text: 'Dihitung OFF (bukan Alpha): ' + oi.ket }));
