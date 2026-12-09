@@ -4063,3 +4063,21 @@ h1, h2, h3, h4 { line-height: 1.25; }
   #app nav#menu,#app.nav-open nav#menu,#app.nav-open.rail nav#menu{transition:none!important}
 }
 
+/* Navbar ponsel selalu berada di viewport, terlepas dari posisi scroll halaman. */
+@media(max-width:800px){
+  #app nav#menu,#app.rail nav#menu{
+    position:fixed!important;
+    top:66px!important;
+    right:0!important;
+    bottom:auto!important;
+    left:0!important;
+    z-index:1290!important;
+    order:initial!important;
+    width:100%!important;
+    margin:0!important;
+    transform:translateY(-105%)!important;
+  }
+  #app.nav-open nav#menu,#app.nav-open.rail nav#menu{
+    transform:translateY(0)!important;
+  }
+}
