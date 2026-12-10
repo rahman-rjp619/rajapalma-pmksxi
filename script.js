@@ -33,7 +33,11 @@
         password: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/>',
         opsi: '<path d="M4 6h10M4 11h10M4 16h7M16 13l3 3 3-3"/>',
         garis: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-        kamera: '<path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="3.5"/>'
+                 kamera: '<path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="3.5"/>',
+         kapal: '<path d="M3 7 10.5 3.5 18 7l-7.5 3.5L3 7Z M3 7v9l7.5 4 2.5-1.3M10.5 10.5V20M6.7 5.2l7.5 3.5"/><circle cx="18" cy="16" r="4"/><path d="M18 13.8v2.4l1.5 1"/>',
+         slip: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3"/>',
+         kalkulator: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2m-8 4h2m4 0h2"/>'
+
         };
 
         var JUDUL_MODUL = { disiplin: 'Disiplin', sop: 'SOP', lembur: 'Lembur', rekapan: 'Rekapan' };
@@ -348,46 +352,62 @@
         }
         function simpanToken(t) { try { if (t) sessionStorage.setItem(KT, t); else sessionStorage.removeItem(KT); } catch (e) {} }
         function bacaToken() { try { return sessionStorage.getItem(KT); } catch (e) { return null; } }
-        var timerOptimasiTema = null;
-        function aturTema(gelap) {
-        var tema = gelap ? 'dark' : 'light';
-        var root = document.documentElement;
-        var rootStyle = root.style;
-        root.classList.add('theme-switching');
-        clearTimeout(timerOptimasiTema);
-        timerOptimasiTema = setTimeout(function () { root.classList.remove('theme-switching'); }, 360);
-        root.setAttribute('data-theme', tema);
-        ['bg', 'paper', 'side', 'hd', 'ac', 'ac2', 'mut'].forEach(function (k) {
+    function aturTema(gelap) {
+      var tema = gelap ? 'dark' : 'light';
+      var root = document.documentElement;
+      var rootStyle = root.style;
+      var temaSebelumnya = root.getAttribute('data-theme');
+      var transisiTema = !!temaSebelumnya && temaSebelumnya !== tema;
+      if (transisiTema) {
+        clearTimeout(root._rpThemeTransitionTimer);
+        root.classList.add('theme-transitioning');
+      }
+      var kunciWarna = ['bg', 'paper', 'side', 'hd', 'ac', 'ac2', 'mut'];
+
+      if (gelap) {
+        kunciWarna.forEach(function (k) {
           rootStyle.removeProperty('--' + k);
         });
-        if (!gelap) {
-          // Terapkan variabel palet langsung; tidak perlu memindai/update seluruh panel UI.
-          var palet = 'sky', latar = '';
-          try {
+      } else {
+        var palet = 'sky';
+        var latar = '';
+        try {
           palet = localStorage.getItem('hrd_palett') || 'sky';
           latar = localStorage.getItem('hrd_latar_custom') || '';
-          } catch (e) {}
-          var warna = (typeof PALET_TEMA !== 'undefined' && PALET_TEMA[palet]) || (typeof PALET_TEMA !== 'undefined' && PALET_TEMA.sky) || null;
-          if (warna) {
-          ['bg', 'paper', 'side', 'hd', 'ac', 'ac2', 'mut'].forEach(function(k){ rootStyle.setProperty('--' + k, warna[k]); });
+        } catch (e) {}
+        var warna = (typeof PALET_TEMA !== 'undefined' && PALET_TEMA[palet])
+          || (typeof PALET_TEMA !== 'undefined' && PALET_TEMA.sky)
+          || null;
+        if (warna) {
+          kunciWarna.forEach(function (k) {
+            rootStyle.setProperty('--' + k, warna[k]);
+          });
           if (latar) rootStyle.setProperty('--bg', latar);
-          }
         }
-        var label = gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
-        ['themeToggle', 'loginThemeToggle'].forEach(function(id) {
-          var tombol = $(id);
-          if (!tombol) return;
-          tombol.innerHTML = '';
-          var gambar = ikon(gelap
+      }
+
+      root.setAttribute('data-theme', tema);
+      var label = gelap ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+      ['themeToggle', 'loginThemeToggle'].forEach(function (id) {
+        var tombol = $(id);
+        if (!tombol) return;
+        tombol.innerHTML = '';
+        var gambar = ikon(gelap
           ? '<path d="M20.985 12.486A9 9 0 1 1 11.514 3.015a7 7 0 0 0 9.471 9.471Z"/><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"/>'
           : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>');
-          gambar.classList.add('ikon-tema');
-          tombol.appendChild(gambar);
-          tombol.setAttribute('aria-label', label);
-          tombol.title = label;
-        });
-        try { localStorage.setItem('hrd_tema', tema); } catch (e) {}
-        }
+        gambar.classList.add('ikon-tema');
+        tombol.appendChild(gambar);
+        tombol.setAttribute('aria-label', label);
+        tombol.title = label;
+      });
+      try { localStorage.setItem('hrd_tema', tema); } catch (e) {}
+      if (transisiTema) {
+        root._rpThemeTransitionTimer = setTimeout(function () {
+          root.classList.remove('theme-transitioning');
+          root._rpThemeTransitionTimer = null;
+        }, 210);
+      }
+    }
 
         var TOAST_META = {
         success: { judul: 'Berhasil', ikon: '<path d="M20 6 9 17l-5-5"/>' },
@@ -616,15 +636,27 @@
           return { nama: file.name.replace(/\.[^.]+$/, '') + '.jpg', mimeType: 'image/jpeg', data: data };
         });
       }
-        function kartuPilihanAbsensi(judul, deskripsi, jenis, ikonIsi, aksi) {
-        var kartu = el('button', { type: 'button', class: 'abs-home-card ' + jenis, 'aria-label': judul });
-        kartu.appendChild(el('span', { class: 'abs-home-icon' }, [ikon(ikonIsi)]));
-        kartu.appendChild(el('strong', { text: judul }));
-        kartu.appendChild(el('span', { class: 'abs-home-desc', text: deskripsi }));
-        kartu.appendChild(el('span', { class: 'abs-home-cta' }, [el('span', { text: 'Buka modul' }), ikon('<path d="M5 12h14M13 6l6 6-6 6"/>')]));
-        kartu.addEventListener('click', aksi);
-        return kartu;
-        }
+                 function kartuPilihanModul(judul, deskripsi, jenis, ikonIsi, aksi) {
+         var kartu = el('button', { type: 'button', class: 'abs-home-card ' + (jenis || ''), 'aria-label': judul });
+         kartu.appendChild(el('span', { class: 'abs-home-icon' }, [ikon(ikonIsi)]));
+         kartu.appendChild(el('strong', { text: judul }));
+         kartu.appendChild(el('span', { class: 'abs-home-desc', text: deskripsi }));
+         kartu.appendChild(el('span', { class: 'abs-home-cta' }, [el('span', { text: 'Buka menu' }), ikon('<path d="M5 12h14M13 6l6 6-6 6"/>')]));
+         kartu.addEventListener('click', aksi);
+         return kartu;
+         }
+         function kartuPilihanAbsensi(judul, deskripsi, jenis, ikonIsi, aksi) {
+         return kartuPilihanModul(judul, deskripsi, jenis, ikonIsi, aksi);
+         }
+         function renderPilihanModul(judul, deskripsi, pilihan) {
+         var isi = halaman(judul, deskripsi);
+         var grid = el('div', { class: 'abs-home-grid' });
+         pilihan.forEach(function (item) {
+           grid.appendChild(kartuPilihanModul(item.judul, item.deskripsi, item.jenis, item.ikon, item.aksi));
+         });
+         isi.appendChild(grid);
+         }
+
 
         async function panggil(aksi, param) {
         var res, pengendali = pengendaliHalaman;
@@ -912,8 +944,18 @@
         Data dari endpoint karyawanLembur (sudah difilter hak akses
         oleh backend Modul.gs). Frontend hanya merapikan jadi matriks.
         ============================================================ */
-        function renderLemburKaryawan() {
-        var isi = halaman('Lembur', 'Rekap jam lembur per karyawan.');
+                 var lemburHomeK = true;
+         var lemburPilihanK = 'reguler';
+         function renderLemburKaryawan() {
+         if (lemburHomeK) {
+           renderPilihanModul('Lembur', 'Pilih jenis rekap lembur yang ingin dilihat.', [
+             { judul: 'Lembur Reguler', deskripsi: 'Lihat rincian jam lembur reguler dan rekap per karyawan.', jenis: 'reguler', ikon: IKON.lembur, aksi: function () { lemburPilihanK = 'reguler'; lemburHomeK = false; renderLemburKaryawan(); } },
+             { judul: 'Lembur Khusus · Pengapalan', deskripsi: 'Lihat rekap jam lembur khusus untuk bagian Pengapalan.', jenis: 'khusus', ikon: IKON.kapal, aksi: function () { lemburPilihanK = 'khusus'; lemburHomeK = false; renderLemburKaryawan(); } }
+           ]);
+           return;
+         }
+         var isi = halaman('Lembur', 'Rekap jam lembur per karyawan.');
+
         var kotak = el('div', { class: 'info loading', text: 'Memuat data lembur' });
         isi.appendChild(kotak);
         var semuaAkses = hakDari('lembur').cakupan === 'semua';
@@ -945,8 +987,9 @@
           });
           // Pemisahan tampilan berdasarkan nama worksheet sumber saat impor.
           // PENGAPALAN menjadi rekap khusus; sumber lain tetap masuk rekap reguler.
-          var tabLemburAktif = 'reguler';
-          var tampilanLembur = 'matriks';
+                     var tabLemburAktif = lemburPilihanK;
+           var tampilanLembur = 'matriks';
+
           function barisPengapalan(item) {
             return String(item && (item.bagian_excel || item.bagian) || '').trim().toUpperCase() === 'PENGAPALAN';
           }
@@ -959,8 +1002,10 @@
           });
           tombolReguler.setAttribute('role', 'tab'); tombolKhusus.setAttribute('role', 'tab');
           tombolReguler.setAttribute('aria-selected', 'true'); tombolKhusus.setAttribute('aria-selected', 'false');
-          tabLembur.appendChild(tombolReguler); tabLembur.appendChild(tombolKhusus);
-          function perbaruiTabLembur() {
+                     tabLembur.appendChild(tombolReguler); tabLembur.appendChild(tombolKhusus);
+           perbaruiTabLembur();
+           function perbaruiTabLembur() {
+
             var reguler = tabLemburAktif === 'reguler';
             tombolReguler.classList.toggle('aktif', reguler); tombolKhusus.classList.toggle('aktif', !reguler);
             tombolReguler.setAttribute('aria-selected', String(reguler)); tombolKhusus.setAttribute('aria-selected', String(!reguler));
@@ -1439,8 +1484,18 @@
           tujuan.appendChild(panel);
         }
 
-        function renderRekapanKaryawan() {
-        var isi = halaman('Rekapan & Gaji');
+                 var rekapanHomeK = true;
+         var rekapanPilihanK = 'slip';
+         function renderRekapanKaryawan() {
+         if (rekapanHomeK) {
+           renderPilihanModul('Rekapan & Gaji', 'Pilih informasi penghasilan yang ingin dibuka.', [
+             { judul: 'Slip Gaji', deskripsi: 'Lihat slip gaji yang diterbitkan HRD berdasarkan periode.', jenis: 'slip', ikon: IKON.slip, aksi: function () { rekapanPilihanK = 'slip'; rekapanHomeK = false; renderRekapanKaryawan(); } },
+             { judul: 'Hitung Gaji', deskripsi: 'Lihat perkiraan gaji berdasarkan kehadiran dan lembur.', jenis: 'hitung', ikon: IKON.kalkulator, aksi: function () { rekapanPilihanK = 'hitung'; rekapanHomeK = false; renderRekapanKaryawan(); } }
+           ]);
+           return;
+         }
+         var isi = halaman('Rekapan & Gaji', 'Slip gaji dan perkiraan penghasilan Anda.');
+
         var kotak = el('div', { class: 'info loading', text: 'Memuat data gaji…' });
         isi.appendChild(kotak);
 
@@ -1527,11 +1582,13 @@
             slipPane.classList.toggle('hidden', hitung); kalkulatorBox.classList.toggle('hidden', !hitung);
             if (hitung && !kalkulatorBox.dataset.siap) siapkanKalkulator();
           }
-          tombolSlip.addEventListener('click', function () { pilihTabRekapan(false); });
-          tombolHitung.addEventListener('click', function () { pilihTabRekapan(true); });
-          isi.appendChild(tabsRekapan);
-          isi.appendChild(slipPane);
-          isi.appendChild(kalkulatorBox);
+                     tombolSlip.addEventListener('click', function () { rekapanPilihanK = 'slip'; pilihTabRekapan(false); });
+           tombolHitung.addEventListener('click', function () { rekapanPilihanK = 'hitung'; pilihTabRekapan(true); });
+           isi.appendChild(tabsRekapan);
+           isi.appendChild(slipPane);
+           isi.appendChild(kalkulatorBox);
+           pilihTabRekapan(rekapanPilihanK === 'hitung');
+
           var tanggalAkhirAwal = isoHari(new Date());
           var tanggalMulaiAwal = tanggalAkhirAwal.slice(0, 8) + '01';
           var payrollAbsensiToken = 0;
@@ -2107,8 +2164,11 @@
           navAktif.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         }
         tutupMenu();
-        if (id === 'absensi' && !absTanggalTujuan && absTabK !== 'libur') absHomeK = true;
-        var fn = HAL[id];
+                 if (id === 'absensi' && !absTanggalTujuan && absTabK !== 'libur') absHomeK = true;
+         if (id === 'lembur') lemburHomeK = true;
+         if (id === 'rekapan') rekapanHomeK = true;
+         var fn = HAL[id];
+
         if (fn) fn(id);
         var isiNavigasi = $('isi');
         isiNavigasi.classList.remove('page-leave', 'page-enter');

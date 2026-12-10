@@ -327,14 +327,7 @@ dl.pf{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
 }
  .tema-toggle{width:42px;min-width:42px;padding:8px;background:#fff}
  .tema-toggle svg{width:19px;height:19px}
- :root.theme-switching body,:root.theme-switching #app,:root.theme-switching .bar,:root.theme-switching nav,:root.theme-switching main,
- :root.theme-switching .card,:root.theme-switching .panel,:root.theme-switching .stat,:root.theme-switching .info,:root.theme-switching .tabelbungkus,
- :root.theme-switching .riw,:root.theme-switching .bukti,:root.theme-switching .drop,:root.theme-switching .profile-toggle,:root.theme-switching .profile-menu,
- :root.theme-switching .menu-pop,:root.theme-switching .modal,:root.theme-switching .modal .mf,:root.theme-switching .pf div,
- :root.theme-switching .abs-home-card,:root.theme-switching .chk,:root.theme-switching input,:root.theme-switching select,:root.theme-switching textarea,
- :root.theme-switching .btn,:root.theme-switching .tbl th,:root.theme-switching .tbl td,:root.theme-switching .tbl tbody tr{
-   transition:color .36s cubic-bezier(.22,.61,.36,1),background-color .36s cubic-bezier(.22,.61,.36,1),border-color .36s cubic-bezier(.22,.61,.36,1),box-shadow .36s cubic-bezier(.22,.61,.36,1)
- }
+ 
  
  :root[data-theme="dark"]{color-scheme:dark;--bad:#5b383b;--ok:#294b37;--warn:#554a27}
 
@@ -4080,4 +4073,88 @@ h1, h2, h3, h4 { line-height: 1.25; }
   #app.nav-open nav#menu,#app.nav-open.rail nav#menu{
     transform:translateY(0)!important;
   }
+}
+
+/* Aksen beragam untuk kartu dan kontrol, tetap berpadu dengan warna tema aktif. */
+#isi .abs-home-card{--rp-card-accent:#6f9cc8;background:color-mix(in srgb,var(--paper) 84%,var(--rp-card-accent))!important;border-color:color-mix(in srgb,var(--line) 72%,var(--rp-card-accent))}
+#isi .abs-home-card.input{--rp-card-accent:#5795cc}
+#isi .abs-home-card.cek{--rp-card-accent:#49a79c}
+#isi .abs-home-card.kalender-libur{--rp-card-accent:#d5a342}
+#isi .abs-home-card.reguler{--rp-card-accent:#d99a3e}
+#isi .abs-home-card.khusus{--rp-card-accent:#9573c5}
+#isi .abs-home-card.slip{--rp-card-accent:#568fc2}
+#isi .abs-home-card.hitung{--rp-card-accent:#5b9e70}
+#isi .abs-home-card .abs-home-icon{background:color-mix(in srgb,var(--paper) 34%,var(--rp-card-accent));border-color:color-mix(in srgb,var(--line) 55%,var(--rp-card-accent))}
+#isi .abs-home-card:hover{background:color-mix(in srgb,var(--paper) 75%,var(--rp-card-accent))!important}
+:root[data-theme="dark"] #isi .abs-home-card{background:color-mix(in srgb,var(--paper) 87%,var(--rp-card-accent))!important}
+:root[data-theme="dark"] #isi .abs-home-card:hover{background:color-mix(in srgb,var(--paper) 79%,var(--rp-card-accent))!important}
+:root[data-theme="dark"] #isi .abs-home-card .abs-home-icon{background:color-mix(in srgb,#263640 42%,var(--rp-card-accent))!important;border-color:color-mix(in srgb,#84939d 55%,var(--rp-card-accent))}
+
+/* Tiap menu utama mendapat warna ikon tersendiri; pilihan aktif tetap lembut. */
+#app.emp .nav[data-id="beranda"]{--rp-nav-accent:#d69c4c}
+#app.emp .nav[data-id="absensi"]{--rp-nav-accent:#4b9d83}
+#app.emp .nav[data-id="lembur"]{--rp-nav-accent:#d29a3d}
+#app.emp .nav[data-id="rekapan"]{--rp-nav-accent:#548fb8}
+#app.emp .nav[data-id="disiplin"]{--rp-nav-accent:#c87868}
+#app.emp .nav[data-id="sop"]{--rp-nav-accent:#8b70b3}
+#app.emp .nav[data-id="karyawan"]{--rp-nav-accent:#5796a9}
+#app.emp .nav[data-id="profil"]{--rp-nav-accent:#b66e87}
+#app.emp .nav[data-id="password"]{--rp-nav-accent:#b75e61}
+#app.emp .nav .ik{color:var(--rp-nav-accent,var(--ac))}
+#app.emp .nav[aria-current="page"]{background:color-mix(in srgb,var(--paper) 72%,var(--rp-nav-accent,var(--ac)))!important;color:var(--ink)}
+#app.emp .nav[aria-current="page"] .ik{color:var(--rp-nav-accent,var(--ac))}
+:root[data-theme="dark"] #app.emp .nav[aria-current="page"]{background:color-mix(in srgb,#202b34 68%,var(--rp-nav-accent,var(--ac)))!important;color:#f2f5f7}
+
+/* Aksen pada tombol aksi yang sering dipakai. */
+#isi .direktori-actions .aksi-detail{background:color-mix(in srgb,var(--paper) 60%,#49a6c4);border-color:#49a6c4;color:var(--ink)}
+#isi .direktori-actions .aksi-cetak{background:color-mix(in srgb,var(--paper) 60%,#62a879);border-color:#62a879;color:var(--ink)}
+#isi .direktori-actions .aksi-edit{background:color-mix(in srgb,var(--paper) 60%,#d99245);border-color:#d99245;color:var(--ink)}
+#isi .baris-aksi .btn:not(.bahaya){background:color-mix(in srgb,var(--paper) 72%,#5795cc);border-color:#5795cc}
+#isi .absensi-subtabs>button:nth-child(1){background:color-mix(in srgb,var(--paper) 78%,#5795cc)}
+#isi .absensi-subtabs>button:nth-child(2){background:color-mix(in srgb,var(--paper) 78%,#49a79c)}
+#isi .absensi-subtabs>button:nth-child(3){background:color-mix(in srgb,var(--paper) 78%,#d5a342)}
+#isi .kalender-libur-tabs>button:nth-child(1){background:color-mix(in srgb,var(--paper) 78%,#5795cc)}
+#isi .kalender-libur-tabs>button:nth-child(2){background:color-mix(in srgb,var(--paper) 78%,#9573c5)}
+#isi .payroll-tabs .payroll-tab:first-child{background:color-mix(in srgb,var(--paper) 78%,#568fc2)}
+#isi .payroll-tabs .payroll-tab:last-child{background:color-mix(in srgb,var(--paper) 78%,#5b9e70)}
+#isi .payroll-tabs .payroll-tab.aktif:first-child{background:color-mix(in srgb,var(--paper) 62%,#568fc2)}
+#isi .payroll-tabs .payroll-tab.aktif:last-child{background:color-mix(in srgb,var(--paper) 62%,#5b9e70)}
+#isi .payroll-ranking-card:nth-child(1){background:color-mix(in srgb,var(--paper) 91%,#568fc2)}
+#isi .payroll-ranking-card:nth-child(2){background:color-mix(in srgb,var(--paper) 91%,#5b9e70)}
+#isi .payroll-ranking-card:nth-child(3){background:color-mix(in srgb,var(--paper) 91%,#d5a342)}
+#isi .payroll-summary-item.payroll-green{background:color-mix(in srgb,var(--paper) 88%,#5b9e70)}
+#isi .payroll-summary-item.payroll-blue{background:color-mix(in srgb,var(--paper) 88%,#568fc2)}
+#isi .payroll-summary-item.payroll-gold{background:color-mix(in srgb,var(--paper) 88%,#d5a342)}
+#isi .payroll-summary-item.payroll-purple{background:color-mix(in srgb,var(--paper) 88%,#9573c5)}
+@media(prefers-reduced-motion:reduce){#isi .abs-home-card{transition:none}}
+
+/* Transisi tema singkat pada permukaan utama; hindari animasi massal pada tabel dan turunannya. */
+.theme-transitioning body,
+.theme-transitioning #app .bar,
+.theme-transitioning #app nav,
+.theme-transitioning #login .login-header,
+.theme-transitioning #login .card,
+.theme-transitioning #login .card .top,
+.theme-transitioning #isi > .page-heading .page-heading-icon,
+.theme-transitioning #isi > .panel,
+.theme-transitioning #isi > .panel > .head,
+.theme-transitioning #isi > .panel > .pad,
+.theme-transitioning #isi > .beranda-welcome,
+.theme-transitioning #isi > .beranda-menu-grid .beranda-menu-card,
+.theme-transitioning #isi > .abs-home-grid .abs-home-card,
+.theme-transitioning #isi .abs-kal-head,
+.theme-transitioning #isi .abs-kal-stat,
+.theme-transitioning #isi .abs-kal-detail,
+.theme-transitioning #isi .lembur-filter,
+.theme-transitioning #isi .payroll-calc-card,
+.theme-transitioning #isi .payroll-ranking-card,
+.theme-transitioning .appearance-panel,
+.theme-transitioning input:not([type="checkbox"]):not([type="radio"]),
+.theme-transitioning select,
+.theme-transitioning textarea {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-transitioning,
+  .theme-transitioning * { transition-duration: 0s !important; }
 }
