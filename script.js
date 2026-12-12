@@ -1650,6 +1650,7 @@
               { id: 'hari-ini', label: 'Hari ini', range: function (now) { return [isoHari(now), isoHari(now)]; } },
               { id: '7hari', label: '7 Hari', range: function (now) { var d = new Date(now); d.setDate(d.getDate() - 6); return [isoHari(d), isoHari(now)]; } },
               { id: 'bulan-ini', label: 'Bulan Ini', range: function (now) { return [isoHari(new Date(now.getFullYear(), now.getMonth(), 1)), isoHari(now)]; } },
+              { id: 'tahun-ini', label: 'Tahun Ini', range: function (now) { return [isoHari(new Date(now.getFullYear(), 0, 1)), isoHari(now)]; } },
               { id: 'bulan-lalu', label: 'Bulan Lalu', range: function (now) { var awal = new Date(now.getFullYear(), now.getMonth() - 1, 1); var akhir = new Date(now.getFullYear(), now.getMonth(), 0); return [isoHari(awal), isoHari(akhir)]; } }
             ];
             presets.forEach(function (preset) {
