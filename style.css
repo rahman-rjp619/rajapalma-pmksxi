@@ -4158,3 +4158,75 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .theme-transitioning,
   .theme-transitioning * { transition-duration: 0s !important; }
 }
+
+/* Menu modul beraksen warna berbeda, dicampur dengan palet tema aktif. */
+#app nav#menu .nav:nth-child(1){--rp-menu-color:#d69c4c}
+#app nav#menu .nav:nth-child(2){--rp-menu-color:#4b9d83}
+#app nav#menu .nav:nth-child(3){--rp-menu-color:#d29a3d}
+#app nav#menu .nav:nth-child(4){--rp-menu-color:#548fb8}
+#app nav#menu .nav:nth-child(5){--rp-menu-color:#c87868}
+#app nav#menu .nav:nth-child(6){--rp-menu-color:#8b70b3}
+#app nav#menu .nav:nth-child(7){--rp-menu-color:#5796a9}
+#app nav#menu .nav:nth-child(8){--rp-menu-color:#b66e87}
+#app nav#menu .nav:nth-child(9){--rp-menu-color:#b75e61}
+#app nav#menu .nav[data-id="beranda"]{--rp-menu-color:#d69c4c}
+#app nav#menu .nav[data-id="absensi"]{--rp-menu-color:#4b9d83}
+#app nav#menu .nav[data-id="lembur"]{--rp-menu-color:#d29a3d}
+#app nav#menu .nav[data-id="rekapan"]{--rp-menu-color:#548fb8}
+#app nav#menu .nav[data-id="disiplin"]{--rp-menu-color:#c87868}
+#app nav#menu .nav[data-id="sop"]{--rp-menu-color:#8b70b3}
+#app nav#menu .nav[data-id="karyawan"]{--rp-menu-color:#5796a9}
+#app nav#menu .nav[data-id="profil"]{--rp-menu-color:#b66e87}
+#app nav#menu .nav[data-id="password"]{--rp-menu-color:#b75e61}
+#app nav#menu .nav[data-id]{border-left:3px solid color-mix(in srgb,var(--rp-menu-color,var(--ac)) 70%,var(--line));background:color-mix(in srgb,var(--paper) 92%,var(--rp-menu-color,var(--ac)));color:var(--ink)}
+#app nav#menu .nav[data-id]:hover{background:color-mix(in srgb,var(--paper) 82%,var(--rp-menu-color,var(--ac)))}
+#app nav#menu .nav[data-id][aria-current="page"]{background:color-mix(in srgb,var(--ac) 38%,var(--rp-menu-color,var(--ac)))!important;border-color:color-mix(in srgb,var(--rp-menu-color,var(--ac)) 72%,var(--line));color:var(--ink);box-shadow:var(--ui-sh)}
+#app nav#menu .nav[data-id] .ik{color:var(--rp-menu-color,var(--ac))}
+:root[data-theme="dark"] #app nav#menu .nav[data-id]{background:color-mix(in srgb,#202b34 88%,var(--rp-menu-color,var(--ac)));color:#e5edf3}
+:root[data-theme="dark"] #app nav#menu .nav[data-id]:hover{background:color-mix(in srgb,#202b34 76%,var(--rp-menu-color,var(--ac)))}
+:root[data-theme="dark"] #app nav#menu .nav[data-id][aria-current="page"]{background:color-mix(in srgb,var(--ac) 34%,var(--rp-menu-color,var(--ac)))!important;color:#fff}
+
+/* Filter Cek Absensi: dua kontrol seragam, bertumpuk dengan rapi di layar sempit. */
+#isi .abs-kal-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;width:100%}
+#isi .abs-kal-filter-field{display:grid;gap:5px;min-width:0;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.02em}
+#isi .abs-kal-filter-field input,#isi .abs-kal-filter-field select{width:100%;max-width:none;min-width:0;min-height:42px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:var(--ui-r);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.35}
+:root[data-theme="dark"] #isi .abs-kal-filter-field input,:root[data-theme="dark"] #isi .abs-kal-filter-field select{border-color:#43535e;background:#151d23;color:#e5edf3}
+@media(max-width:480px){
+  #isi .abs-kal-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}
+  #isi .abs-kal-filter-field{gap:4px;font-size:11px}
+  #isi .abs-kal-filter-field input,#isi .abs-kal-filter-field select{min-height:38px;padding:7px 8px;font-size:12px}
+}
+
+/* Tab status direktori: satu kelompok rapi, dengan penanda status yang jelas. */
+#isi .direktori-status-tabs{display:flex;flex-wrap:wrap;gap:6px;width:max-content;max-width:100%;margin:0 0 14px;padding:5px;border:1px solid color-mix(in srgb,var(--line) 18%,transparent);border-radius:14px;background:color-mix(in srgb,var(--paper) 88%,var(--ac2));box-shadow:var(--ui-sh)}
+#isi .direktori-status-tabs>.direktori-status-tab{flex:0 1 auto;min-width:150px;min-height:40px;padding:8px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut);font-weight:800;letter-spacing:.01em;text-transform:none;box-shadow:none;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+#isi .direktori-status-tabs>.direktori-status-tab:hover{background:color-mix(in srgb,var(--paper) 68%,var(--ac2));box-shadow:none}
+#isi .direktori-status-tabs>.direktori-status-tab.aktif{border-color:color-mix(in srgb,#4d9668 48%,var(--line));background:color-mix(in srgb,var(--paper) 62%,#70b982);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#isi .direktori-status-tabs>.direktori-status-tab[data-status="nonaktif"].aktif{border-color:color-mix(in srgb,#bd7b43 48%,var(--line));background:color-mix(in srgb,var(--paper) 62%,#d9a36b)}
+#isi .direktori-status-tabs>.direktori-status-tab:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+:root[data-theme="dark"] #isi .direktori-status-tabs{border-color:#43535e;background:#151d23}
+:root[data-theme="dark"] #isi .direktori-status-tabs>.direktori-status-tab{color:#d4dee5}
+:root[data-theme="dark"] #isi .direktori-status-tabs>.direktori-status-tab.aktif{border-color:#6eaa7b;background:#294735;color:#f3f7f4}
+:root[data-theme="dark"] #isi .direktori-status-tabs>.direktori-status-tab[data-status="nonaktif"].aktif{border-color:#c28b59;background:#493825;color:#fff7ed}
+@media(max-width:480px){
+  #isi .direktori-status-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px;padding:4px}
+  #isi .direktori-status-tabs>.direktori-status-tab{min-width:0;min-height:42px;padding:7px 5px;line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){#isi .direktori-status-tabs>.direktori-status-tab{transition:none}}
+
+/* Tombol ikon direktori dan tab Eksternal mengikuti kelompok status yang sama. */
+#isi .direktori-toolbar{display:flex;align-items:center;gap:8px}
+#isi .direktori-toolbar input[type="search"]{flex:1;min-width:180px}
+#isi .direktori-toolbar-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;min-width:40px;height:40px;padding:8px;border:1px solid var(--line);border-radius:var(--ui-r);background:var(--ac2);color:var(--ink)}
+#isi .direktori-toolbar-icon svg{width:20px;height:20px}
+#isi .direktori-status-tabs>.direktori-status-tab[data-status="eksternal"].aktif{border-color:color-mix(in srgb,#548fb8 55%,var(--line));background:color-mix(in srgb,var(--paper) 62%,#8fc3df);color:var(--ink)}
+:root[data-theme="dark"] #isi .direktori-status-tabs>.direktori-status-tab[data-status="eksternal"].aktif{border-color:#6d9fbc;background:#263f4e;color:#f2f7fa}
+:root[data-theme="dark"] #isi .direktori-toolbar-icon{background:#263640;color:#e5edf3;border-color:#43535e}
+@media(max-width:480px){
+  #isi .direktori-toolbar{gap:6px}
+  #isi .direktori-toolbar input[type="search"]{min-width:0}
+  #isi .direktori-toolbar-icon{flex-basis:36px;width:36px;min-width:36px;height:36px;padding:7px}
+  #isi .direktori-status-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #isi .direktori-status-tabs>.direktori-status-tab{font-size:11px;padding-inline:3px}
+}
+@media(prefers-reduced-motion:reduce){#isi .direktori-toolbar-icon{transition:none}}

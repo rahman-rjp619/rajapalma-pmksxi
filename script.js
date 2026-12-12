@@ -2520,21 +2520,45 @@
           : (lihatDivisi ? ('Divisi: ' + (hak.divisi && hak.divisi.length ? hak.divisi.join(', ') : 'divisi Anda sendiri'))
           : 'Data Anda sendiri');
         var isi = halaman('Data Karyawan', 'Direktori karyawan sesuai hak akses akun Anda (' + infoCakupan + ').');
-        var daftar = [];
-        var bisaEdit = bolehEdit('karyawan');
-        var cari = (semua || lihatDivisi) ? el('input', { type: 'search', placeholder: 'Cari nama, divisi, NIP, atau kategori', 'aria-label': 'Cari data karyawan' }) : null;
-        var count = el('p', { class: 'hitung' }), kotak = el('div');
-        var loadingDirektori = el('div', { class: 'info loading', text: 'Memuat direktori karyawan…', role: 'status', 'aria-live': 'polite' });
-        var requestDirektori = 0, loadingDirektoriRun = 0;
-        isi.appendChild(el('div', { class: 'toolbar' }, [cari, btn('Muat ulang', '', muat), btn('Export XLSX', '', exportXlsx)]));
-        isi.appendChild(loadingDirektori); isi.appendChild(count); isi.appendChild(kotak);
-        function dataTerlihat() {
-          var q = cari ? cari.value.trim().toLowerCase() : '';
-          return daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
-        }
-        async function exportXlsx() {
-          if (!hakDari('karyawan').lihat) { toast('Ekspor Data Karyawan tidak diizinkan untuk akun ini.'); return; }
-          var rows = dataTerlihat().filter(function (r) { return !karyawanNonaktifPabrik(r); });
+                 var daftar = [];
+         var bisaEdit = bolehEdit('karyawan');
+         var cari = (semua || lihatDivisi) ? el('input', { type: 'search', placeholder: 'Cari nama, divisi, NIP, atau kategori', 'aria-label': 'Cari data karyawan' }) : null;
+         var statusDirektori = 'aktif';
+         var statusTabs = semua ? el('div', { class: 'tabs direktori-status-tabs', role: 'tablist', 'aria-label': 'Status karyawan' }) : null;
+         var tombolStatus = {};
+         var count = el('p', { class: 'hitung' }), kotak = el('div');
+                   var loadingDirektori = el('div', { class: 'info loading', text: 'Memuat direktori karyawan…', role: 'status', 'aria-live': 'polite' });
+          var requestDirektori = 0, loadingDirektoriRun = 0;
+          var tombolMuatUlang = btn('', 'kecil direktori-toolbar-icon', muat);
+          tombolMuatUlang.setAttribute('aria-label', 'Muat ulang data karyawan'); tombolMuatUlang.title = 'Muat ulang';
+          tombolMuatUlang.appendChild(ikon('<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L20 8"/><path d="M4 16l1.6 1.4A9 9 0 0 0 20.5 11"/>'));
+          var tombolEkspor = btn('', 'kecil direktori-toolbar-icon', exportXlsx);
+          tombolEkspor.setAttribute('aria-label', 'Download XLSX'); tombolEkspor.title = 'Download XLSX';
+          tombolEkspor.appendChild(ikon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>'));
+          isi.appendChild(el('div', { class: 'toolbar direktori-toolbar' }, [cari, tombolMuatUlang, tombolEkspor]));
+          if (statusTabs) {
+            [['aktif', 'Karyawan Aktif'], ['nonaktif', 'Karyawan Tidak Aktif'], ['eksternal', 'Karyawan Eksternal']].forEach(function (item) {
+              var tab = btn(item[1], 'direktori-status-tab', function () { statusDirektori = item[0]; gambar(); });
+              tab.setAttribute('role', 'tab');
+              tab.setAttribute('data-status', item[0]);
+              tombolStatus[item[0]] = tab;
+              statusTabs.appendChild(tab);
+            });
+            isi.appendChild(statusTabs);
+          }
+         isi.appendChild(loadingDirektori); isi.appendChild(count); isi.appendChild(kotak);
+                   function statusKaryawanDirektori(r) {
+            return r.sumber === 'penugasan' ? 'eksternal' : (karyawanNonaktifPabrik(r) ? 'nonaktif' : 'aktif');
+          }
+          function dataTerlihat() {
+            var q = cari ? cari.value.trim().toLowerCase() : '';
+            var hasilCari = daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
+            if (semua) return hasilCari.filter(function (r) { return statusKaryawanDirektori(r) === statusDirektori; });
+            return hasilCari;
+          }
+         async function exportXlsx() {
+           if (!hakDari('karyawan').lihat) { toast('Ekspor Data Karyawan tidak diizinkan untuk akun ini.'); return; }
+           var rows = semua ? dataTerlihat() : dataTerlihat().filter(function (r) { return !karyawanNonaktifPabrik(r); });
           var headers = ['Nama karyawan', 'Divisi', 'Kategori', 'NIP', 'Status', 'Tanggal masuk', 'Lama kerja'];
           function xmlEscape(value) {
             var teks = Array.from(String(value == null ? '' : value)).filter(function (karakter) {
@@ -2674,11 +2698,23 @@
           kotakNama.appendChild(teks);
           return kotakNama;
         }
-        function gambar() {
-          var rows = dataTerlihat();
-          count.textContent = 'Menampilkan ' + rows.length + ' dari ' + daftar.length + ' orang' + (bisaEdit ? ' · perubahan perlu persetujuan admin' : '');
-          kotak.innerHTML = ''; kotak.className = '';
-          if (!rows.length) { kotak.className = 'kosong'; kotak.textContent = daftar.length ? 'Tidak ada data yang cocok dengan pencarian.' : 'Tidak ada data yang dapat ditampilkan.'; return; }
+                 function gambar() {
+           var rows = dataTerlihat();
+                       if (statusTabs) {
+              var q = cari ? cari.value.trim().toLowerCase() : '';
+              var cocokCari = daftar.filter(function (r) { return !q || ['nama', 'divisi', 'nip', 'status', 'kategori'].some(function (k) { return String(r[k] || '').toLowerCase().indexOf(q) >= 0; }); });
+              ['aktif', 'nonaktif', 'eksternal'].forEach(function (status) {
+                var jumlah = cocokCari.filter(function (r) { return statusKaryawanDirektori(r) === status; }).length;
+                var tab = tombolStatus[status];
+                var label = status === 'aktif' ? 'Karyawan Aktif' : (status === 'nonaktif' ? 'Karyawan Tidak Aktif' : 'Karyawan Eksternal');
+                tab.textContent = label + ' (' + jumlah + ')';
+                tab.classList.toggle('aktif', statusDirektori === status);
+                tab.setAttribute('aria-selected', String(statusDirektori === status));
+              });
+            }
+            count.textContent = 'Menampilkan ' + rows.length + ' dari ' + (semua ? daftar.filter(function (r) { return statusKaryawanDirektori(r) === statusDirektori; }).length : daftar.length) + ' orang' + (bisaEdit ? ' · perubahan perlu persetujuan admin' : '');
+           kotak.innerHTML = ''; kotak.className = '';
+                      if (!rows.length) { kotak.className = 'kosong'; kotak.textContent = daftar.length ? (semua && !cari.value.trim() ? 'Tidak ada data pada tab ' + (statusDirektori === 'aktif' ? 'Karyawan Aktif' : (statusDirektori === 'nonaktif' ? 'Karyawan Tidak Aktif' : 'Karyawan Eksternal')) + '.' : 'Tidak ada data yang cocok dengan pencarian.') : 'Tidak ada data yang dapat ditampilkan.'; return; }
           kotak.appendChild(tabel(['Nama karyawan', 'NIP', 'Status', 'Tindakan'], rows.map(function (r) {
           return [kartuNamaDirektori(r), r.nip, r.status, barisAksi(r)];
           })));
@@ -2995,8 +3031,8 @@
                  var CUTI_BERSAMA = {'2026-02-16':'Cuti Bersama Imlek','2026-03-18':'Cuti Bersama Nyepi','2026-03-20':'Cuti Bersama Idul Fitri','2026-03-23':'Cuti Bersama Idul Fitri','2026-03-24':'Cuti Bersama Idul Fitri','2026-05-15':'Cuti Bersama Kenaikan Yesus Kristus','2026-05-28':'Cuti Bersama Idul Adha','2026-12-24':'Cuti Bersama Natal'};
                    function renderKalenderLibur(isi) {
           if (!isi) isi = halaman('Absensi', 'Periksa riwayat kehadiran, input dinas luar, dan kalender libur.');
-          isi.appendChild(el('h3', { class: 'sec kalender-libur-heading', text: 'Kalender Libur' }));
-          isi.appendChild(el('p', { class: 'sub kalender-libur-description', text: 'Jadwal libur nasional, cuti bersama, dan Off produksi. Pilih tanggal untuk melihat absensi pada hari tersebut.' }));
+                      isi.appendChild(el('h3', { class: 'sec kalender-libur-heading', text: 'Kalender Libur' }));
+           isi.appendChild(el('p', { class: 'sub kalender-libur-description', text: 'Jadwal libur nasional dan Off produksi. Pilih tanggal untuk melihat absensi pada hari tersebut.' }));
          var tabs = el('div', { class: 'tabs kalender-libur-tabs', role: 'tablist', 'aria-label': 'Kelompok tanggal libur' });
          var daftar = el('div', { class: 'kalender-libur-list', role: 'list' });
          var loading = el('div', { class: 'info loading', text: 'Memuat jadwal libur…' });
@@ -3014,9 +3050,8 @@
              if (!tgl) return;
              (peta[tgl] = peta[tgl] || []).push({ jenis: jenis, nama: nama, detail: detail || '' });
            }
-           Object.keys(LIBUR_NASIONAL).forEach(function (tgl) { tambah(tgl, 'nasional', LIBUR_NASIONAL[tgl], 'Libur nasional'); });
-           Object.keys(CUTI_BERSAMA).forEach(function (tgl) { tambah(tgl, 'nasional', CUTI_BERSAMA[tgl], 'Cuti bersama'); });
-           (OFF_STATE.aturan || []).forEach(function (o) {
+                       Object.keys(LIBUR_NASIONAL).forEach(function (tgl) { tambah(tgl, 'nasional', LIBUR_NASIONAL[tgl], 'Libur nasional'); });
+            (OFF_STATE.aturan || []).forEach(function (o) {
              if (!o || String(o.jenis || '').toLowerCase() === 'libur') return;
              var tgl = tanggalSaja(o.tanggal);
              var cakupan = o.cakupan === 'pegawai' ? ((o.noAbsen || []).length + ' karyawan') : ((o.divisi || []).map(function (d) { return d === '*' ? 'Semua divisi' : d; }).join(', ') || 'Divisi terkait');
@@ -3092,15 +3127,22 @@
       var LBL = { hadir: 'Hadir', izin: 'Sakit / Izin / Cuti', dinas: 'Dinas luar', alpa: 'Alpha', anomali: 'Belum lengkap', off: 'OFF Produksi' };
       var BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
-      var cari = el('input', { type: 'search', placeholder: 'Cari nama atau nomor absen pada tanggal ini…', 'aria-label': 'Cari nama atau nomor absen pada tanggal ini' });
-      var cariTimer = null;
+             var cari = el('input', { type: 'search', placeholder: 'Cari nama atau nomor absen…', 'aria-label': 'Filter nama atau nomor absen' });
+       var pilihDivisi = el('select', { 'aria-label': 'Filter divisi' });
+       pilihDivisi.appendChild(el('option', { value: '', text: 'Semua divisi' }));
+       var bar = el('div', { class: 'abs-kal-toolbar hidden' }, [
+         el('label', { class: 'abs-kal-filter-field' }, [el('span', { text: 'Nama karyawan' }), cari]),
+         el('label', { class: 'abs-kal-filter-field' }, [el('span', { text: 'Divisi' }), pilihDivisi])
+       ]);
+       var cariTimer = null;
+
       var judul = el('strong', { class: 'abs-kal-month' });
       var grid = el('div', { class: 'abs-kal-grid', role: 'grid', 'aria-label': 'Kalender absensi bulanan' });
       var detail = el('section', { class: 'abs-kal-detail hidden' });
       var stat = el('div', { class: 'abs-kal-stats' });
-      var loading = el('div', { class: 'info loading', text: 'Memuat data absensi…' });
-      var bar = el('div', { class: 'abs-kal-toolbar hidden' }, [cari]);
-      var prev = btn('‹', 'abs-kal-nav', function () { geser(-1); });
+             var loading = el('div', { class: 'info loading', text: 'Memuat data absensi…' });
+       var prev = btn('‹', 'abs-kal-nav', function () { geser(-1); });
+
       var next = btn('›', 'abs-kal-nav', function () { geser(1); });
       prev.setAttribute('aria-label', 'Bulan sebelumnya'); next.setAttribute('aria-label', 'Bulan berikutnya');
       var kini = btn('Bulan ini', 'kecil', function () { bulan = new Date(now.getFullYear(), now.getMonth(), 1); muat(); });
@@ -3116,8 +3158,22 @@
       /* ---------- util ---------- */
       function ym(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
       function geser(n) { bulan = new Date(bulan.getFullYear(), bulan.getMonth() + n, 1); muat(); }
-      function aturBar() { bar.classList.toggle('hidden', !lintas || !(dipilih || filterKat)); }
-      function tglISO(v) {
+             function aturBar() { bar.classList.toggle('hidden', !lintas || !(dipilih || filterKat || pilihDivisi.value)); }
+       function perbaruiPilihanDivisi() {
+         var dipilihSebelumnya = pilihDivisi.value, daftar = {}, pilihan = [];
+         rosterData.concat(data).forEach(function (x) {
+           var namaDivisi = String(x.divisi || divisiOrang(x.noAbsen) || '').trim();
+           var kunci = namaDivisi.toLowerCase();
+           if (namaDivisi && !daftar[kunci]) { daftar[kunci] = namaDivisi; pilihan.push(namaDivisi); }
+         });
+         pilihan.sort(function (a, b) { return a.localeCompare(b, 'id', { sensitivity: 'base' }); });
+         pilihDivisi.innerHTML = '';
+         pilihDivisi.appendChild(el('option', { value: '', text: 'Semua divisi' }));
+         pilihan.forEach(function (namaDivisi) { pilihDivisi.appendChild(el('option', { value: namaDivisi, text: namaDivisi })); });
+         pilihDivisi.value = pilihan.some(function (namaDivisi) { return namaDivisi.toLowerCase() === dipilihSebelumnya.toLowerCase(); }) ? dipilihSebelumnya : '';
+       }
+       function tglISO(v) {
+
         var t = String(v || '').trim();
         if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t.slice(0, 10);
         var m = t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
@@ -3317,10 +3373,13 @@
         var batas = batasDipilih(), semuaRs = [];
         var tanggalDetail = Object.keys(idx).filter(function (t) { return !batas || dalamRentang(t, batas); }).sort();
         tanggalDetail.forEach(function (t) {
-        idx[t].forEach(function (x) {
-          var k = kategori(x);
-          if (!filterKat || k === filterKat) semuaRs.push({ data: x, tanggal: t, kat: k });
-        });
+                 idx[t].forEach(function (x) {
+           var k = kategori(x);
+           var divisiTerpilih = pilihDivisi.value.trim().toLowerCase();
+           var divisiBaris = String(x.divisi || divisiOrang(x.noAbsen) || '').trim().toLowerCase();
+           if ((!filterKat || k === filterKat) && (!divisiTerpilih || divisiBaris === divisiTerpilih)) semuaRs.push({ data: x, tanggal: t, kat: k });
+         });
+
         });
         // Baris OFF ditaruh paling akhir agar tidak menutupi catatan penting pada batas tampilan.
         semuaRs.sort(function (a, b) {
@@ -3345,8 +3404,9 @@
         catatanHari.forEach(function (tks) { detail.appendChild(el('p', { class: 'abs-kal-note', text: tks })); });
         }
         if (!rs.length) {
-        var kosongTeks = semuaRs.length ? 'Tidak ada hasil yang cocok dengan pencarian.'
-          : (filterKat ? 'Tidak ada catatan berstatus ' + LBL[filterKat] + ' pada ' + (batas ? 'rentang tanggal ini.' : 'bulan ini.') : 'Belum ada catatan absensi pada rentang tanggal ini.');
+                 var kosongTeks = semuaRs.length ? 'Tidak ada hasil yang cocok dengan pencarian nama atau nomor absen.'
+           : (filterKat ? 'Tidak ada catatan berstatus ' + LBL[filterKat] + ' pada ' + (batas ? 'rentang tanggal ini.' : 'bulan ini.') : (pilihDivisi.value ? 'Tidak ada catatan absensi untuk divisi ini pada rentang yang dipilih.' : 'Belum ada catatan absensi pada rentang tanggal ini.'));
+
         detail.appendChild(el('p', { class: 'abs-kal-empty', text: kosongTeks }));
         return;
         }
@@ -3448,10 +3508,12 @@
         sel.classList.toggle('abs-kal-match', cocok);
         sel.classList.toggle('abs-kal-dim', !!filterKat && !cocok);
         });
-        tampilDetail(idx);
-      }
+                 perbaruiPilihanDivisi();
+         tampilDetail(idx);
+       }
 
-      /* ---------- muat data ---------- */
+       /* ---------- muat data ---------- */
+
       async function muatBulanPenuh(kunci) {
         var bagian = kunci.split('-'), tahun = Number(bagian[0]), bulanNomor = Number(bagian[1]);
         var dari = kunci + '-01', sampai = kunci + '-' + p2(new Date(tahun, bulanNomor, 0).getDate());
@@ -3520,8 +3582,9 @@
           info.textContent = infoCakupan;
         }
         lintas = !!(res.lihatSemua || res.lihatDivisi);
-        if (!lintas) cari.value = '';
-        await muatRoster();
+                 if (!lintas) { cari.value = ''; pilihDivisi.value = ''; }
+         await muatRoster();
+
         if (token !== reqId) return;
         gambar();
         selesaikanLoading(loading, false, loadingRun);
@@ -3531,11 +3594,13 @@
         loading.appendChild(btn('Coba lagi', 'kecil', muat));
         }
       }
-      cari.addEventListener('input', function () {
-        clearTimeout(cariTimer);
-        cariTimer = setTimeout(function () { tampilDetail(idxAktif); }, 120);
-      });
-      muat();
+             cari.addEventListener('input', function () {
+         clearTimeout(cariTimer);
+         cariTimer = setTimeout(function () { tampilDetail(idxAktif); }, 120);
+       });
+       pilihDivisi.addEventListener('change', function () { tampilDetail(idxAktif); });
+       muat();
+
       }
         function absDinasKaryawan(isi) {
         var file = null, previewUrl = null;
