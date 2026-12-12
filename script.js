@@ -2531,7 +2531,7 @@
           var requestDirektori = 0, loadingDirektoriRun = 0;
           var tombolMuatUlang = btn('', 'kecil direktori-toolbar-icon', muat);
           tombolMuatUlang.setAttribute('aria-label', 'Muat ulang data karyawan'); tombolMuatUlang.title = 'Muat ulang';
-          tombolMuatUlang.appendChild(ikon('<path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L20 8"/><path d="M4 16l1.6 1.4A9 9 0 0 0 20.5 11"/>'));
+                     tombolMuatUlang.appendChild(ikon('<path d="M20 11a8 8 0 0 0-14.9-3L4 10"/><path d="M4 5v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3L20 14"/><path d="M20 19v-5h-5"/>'));
           var tombolEkspor = btn('', 'kecil direktori-toolbar-icon', exportXlsx);
           tombolEkspor.setAttribute('aria-label', 'Download XLSX'); tombolEkspor.title = 'Download XLSX';
           tombolEkspor.appendChild(ikon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>'));
@@ -2743,8 +2743,32 @@
           try {
           var r = await api('karyawanDirektori');
           if (requestId !== requestDirektori) return;
-          daftar = r.data || [];
-          FOTO_DIREKTORI_SERVER = Object.create(null);
+                     daftar = Array.isArray(r.data) ? r.data.slice() : [];
+           // Akun dengan cakupan sendiri tidak memiliki tab status; pastikan profil tenaga eksternal tetap terlihat.
+           if (!semua) {
+             try {
+               var profilDirektori = await ambilProfil();
+               var pDirektori = profilDirektori && profilDirektori.profil;
+               if (pDirektori && pDirektori.kategori) {
+                 var akun = S.karyawan || {};
+                 var idSendiri = [akun.id, akun.idKaryawan, akun.noAbsen, akun.no_absen, akun.nip, pDirektori.id, pDirektori.noAbsen, pDirektori.nip]
+                   .filter(function (v) { return v != null && String(v).trim(); }).map(function (v) { return String(v).trim().toLowerCase(); });
+                 var sudahAda = daftar.some(function (k) {
+                   var idBaris = [k.id, k.idKaryawan, k.noAbsen, k.no_absen, k.nip]
+                     .filter(function (v) { return v != null && String(v).trim(); }).map(function (v) { return String(v).trim().toLowerCase(); });
+                   return idSendiri.some(function (id) { return idBaris.indexOf(id) >= 0; })
+                     || (!idSendiri.length && String(k.nama || '').trim().toLowerCase() === String(pDirektori.nama || '').trim().toLowerCase());
+                 });
+                 if (!sudahAda) daftar.unshift({
+                   id: akun.id || pDirektori.id || pDirektori.noAbsen || pDirektori.nip,
+                   nama: pDirektori.nama, nip: pDirektori.nip, noAbsen: pDirektori.noAbsen,
+                   divisi: pDirektori.divisi, kategori: pDirektori.kategori, status: pDirektori.status,
+                   jabatan: pDirektori.jabatan, sumber: 'penugasan'
+                 });
+               }
+             } catch (e) {}
+           }
+           FOTO_DIREKTORI_SERVER = Object.create(null);
           var fotoPerId = r.fotoProfilById || r.fotoById || r.avatarById || r.fotoProfilData || {};
           if (fotoPerId && typeof fotoPerId === 'object' && !Array.isArray(fotoPerId)) {
             Object.keys(fotoPerId).forEach(function (id) {
