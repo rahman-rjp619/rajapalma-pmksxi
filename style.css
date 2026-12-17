@@ -4395,11 +4395,13 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .font-size-controls{bottom:calc(84px + env(safe-area-inset-bottom))!important}
   .appearance-panel{bottom:calc(140px + env(safe-area-inset-bottom))!important}
 
-  .more-backdrop{display:block;position:fixed;inset:0;z-index:1250;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+  .more-backdrop{display:block;position:fixed;inset:0;z-index:1250;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s linear 1.6s}
   .more-backdrop.is-open{opacity:1;visibility:visible;transition-delay:0s}
-  .more-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:1300;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(18px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border-top:var(--bw) solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .36s cubic-bezier(.22,.8,.3,1),visibility 0s linear .36s}
-  .more-sheet.is-open{transform:none;visibility:visible;transition-delay:0s}
-  :root[data-theme="dark"] .more-sheet{background:#202b34;color:#e5edf3;border-top-color:#65727b}
+     .more-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:1300;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(18px + env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border-top:var(--bw) solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%);visibility:hidden;transition:transform 1.6s cubic-bezier(.45,0,.85,.45),visibility 0s linear 1.6s}
+   .more-sheet.is-open{transform:none;visibility:visible;transition:transform 1.6s cubic-bezier(.3,.7,.4,1),visibility 0s}
+       .more-sheet.wave-opening .more-item{animation:more-item-rise .48s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(120ms + var(--more-wave-order,0) * 38ms)}
+    @keyframes more-item-rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+   :root[data-theme="dark"] .more-sheet{background:#202b34;color:#e5edf3;border-top-color:#65727b}
   .more-grip{width:40px;height:4px;margin:6px auto 12px;border-radius:2px;background:currentColor;opacity:.3}
   .more-title{margin:0 0 6px;font-size:15px;font-weight:800}
   .more-item{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;border:0;border-bottom:var(--bw) solid color-mix(in srgb,currentColor 18%,transparent);border-radius:0;background:transparent;box-shadow:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -4412,9 +4414,10 @@ h1, h2, h3, h4 { line-height: 1.25; }
   .more-copy strong{display:block;font-size:14px}
   .more-copy small{display:block;margin-top:2px;font-size:12px;opacity:.78}
 }
-@media(prefers-reduced-motion:reduce){
-  #app .bar,#app .bar .header-left,#app .bar .header-actions #themeToggle,#bottomNav,#bottomNav .bnav,#bottomNav .bnav span,.more-sheet,.more-backdrop{transition:none!important}
-}
+ @media(prefers-reduced-motion:reduce){
+   #app .bar,#app .bar .header-left,#app .bar .header-actions #themeToggle,#bottomNav,#bottomNav .bnav,#bottomNav .bnav span,.more-sheet,.more-backdrop{transition:none!important}
+   .more-sheet.wave-opening .more-item{animation:none!important}
+ }
 
 /* ===================== Tema halaman per modul =====================
    Warna mengikuti warna kotak ikon di dashboard ([data-mc], di atas).
@@ -4692,16 +4695,12 @@ h1, h2, h3, h4 { line-height: 1.25; }
 /* 3) Ombak header: tepi bawah header asli yang bergelombang (ombakHeader di script.js). */
 #app.bar-wave-in .bar { animation: rpBarDrop 1.6s cubic-bezier(.3,.7,.4,1) both; }
 @keyframes rpBarDrop {
-  0%   { transform: translateY(-140%); }
-  55%  { transform: translateY(6px); }
-  78%  { transform: translateY(-3px); }
-  100% { transform: translateY(0); }
+  0%, 100% { transform: translateY(0); }
 }
-#app.bar-leaving .bar { animation: rpBarRise 1.6s ease-in-out both; }
+#app.bar-leaving .bar { animation: rpBarRise 1.6s cubic-bezier(.45,0,.85,.45) both; }
 @keyframes rpBarRise {
   0%   { transform: translateY(0); }
-  28%  { transform: translateY(7px); }
-  46%  { transform: translateY(1px); }
+  18%  { transform: translateY(-5px); }
   100% { transform: translateY(-145%); }
 }
 /* Setelah header naik, lingkaran avatar muncul dengan lembut */

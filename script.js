@@ -894,39 +894,51 @@
            muncul sebagai lingkaran. Saat muncul: header turun dengan gelombang. Konten ikut
            naik/turun lewat transisi padding di CSS (kelas bar-leaving / header-collapsed). */
         var headerAnimTimer = null;
-        var ombakFrame = 0;
-        /* Tepi bawah header dipotong berbentuk gelombang yang mengalir; tingginya mulai dan berakhir 0.
-           arah: 1 = kiri ke kanan, -1 = kanan ke kiri. Tanpa argumen = hentikan. */
-        function ombakHeader(arah, durasi) {
-          var bar = document.querySelector('#app .bar');
-          cancelAnimationFrame(ombakFrame);
-          if (!bar) return;
-          bar.style.clipPath = '';
+        /* Kecepatan ombak: satu nilai untuk header dan lembar "Lainnya" (selaras dengan CSS 1.6s). */
+        var DURASI_OMBAK = 1600;
+        /* Satu mesin ombak untuk semua elemen (header dan lembar "Lainnya").
+           Tepi elemen dipotong berbentuk gelombang yang mengalir; tingginya mulai dan berakhir 0.
+           sisi: 'bawah' (header) atau 'atas' (lembar). arah: 1 = kiri ke kanan, -1 = kanan ke kiri.
+           Tanpa arah = hentikan dan bersihkan. */
+        function ombakTepi(elemen, sisi, arah, durasi, puncak) {
+          if (!elemen) return;
+          cancelAnimationFrame(elemen.__ombakFrame || 0);
+          elemen.style.clipPath = '';
           if (!arah) return;
-          var mulai = null;
-          (function gambar(waktu) {
-            if (waktu === undefined) { ombakFrame = requestAnimationFrame(gambar); return; }
+          var mulai = null, lama = Math.max(1, Number(durasi) || 1600);
+          function gambar(waktu) {
+            if (!elemen.isConnected) return;
             if (mulai === null) mulai = waktu;
-            var t = waktu - mulai, k = t / durasi;
-            if (k >= 1) { bar.style.clipPath = ''; return; }
-            var w = bar.offsetWidth, h = bar.offsetHeight;
-            var tinggi = 7 * Math.pow(Math.sin(Math.PI * Math.max(k, 0)), 0.6);
-            var geser = arah * t * 0.07; /* 70px per detik */
-            var titik = ['0px 0px', w + 'px 0px'];
+            var k = Math.min(1, (waktu - mulai) / lama);
+            if (k >= 1) { elemen.style.clipPath = ''; return; }
+            var w = elemen.offsetWidth, h = elemen.offsetHeight;
+            if (!w || !h) { elemen.__ombakFrame = requestAnimationFrame(gambar); return; }
+            var halus = k * k * (3 - 2 * k);
+            var tinggi = puncak * Math.pow(Math.sin(Math.PI * k), 0.8);
+            var geser = arah * halus * w;
+            var atas = sisi === 'atas';
+            var titik = atas ? ['0px ' + h + 'px', w + 'px ' + h + 'px'] : ['0px 0px', w + 'px 0px'];
             for (var x = w; x > -8; x -= 8) {
               var px = Math.max(x, 0);
-              var y = h - tinggi * (1 - Math.sin((px - geser) * Math.PI / 100));
-              titik.push(px + 'px ' + y.toFixed(1) + 'px');
+              var selubung = Math.sin(Math.PI * px / w);
+              var fase = (px - geser) * Math.PI * 4 / w;
+              var gel = tinggi * selubung * (0.55 + 0.45 * Math.sin(fase));
+              titik.push(px + 'px ' + (atas ? gel : h - gel).toFixed(1) + 'px');
             }
-            bar.style.clipPath = 'polygon(' + titik.join(',') + ')';
-            ombakFrame = requestAnimationFrame(gambar);
-          })();
+            elemen.style.clipPath = 'polygon(' + titik.join(',') + ')';
+            elemen.__ombakFrame = requestAnimationFrame(gambar);
+          }
+          elemen.__ombakFrame = requestAnimationFrame(gambar);
+        }
+        function ombakHeader(arah, durasi) {
+          ombakTepi(document.querySelector('#app .bar'), 'bawah', arah, durasi || DURASI_OMBAK, 12);
         }
         function aturHeaderRingkas(ringkas) {
           var app = $('app'), tombol = $('profilToggle'), bottomNav = $('bottomNav');
           if (!app || !tombol) return;
           var sudahRingkas = app.classList.contains('header-collapsed');
           var sedangKeluar = app.classList.contains('bar-leaving');
+          var perluMuncul = sudahRingkas || sedangKeluar;
           var animasi = !app.classList.contains('hidden') &&
             !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           clearTimeout(headerAnimTimer);
@@ -938,7 +950,7 @@
               app.classList.add('header-collapsed');
             } else if (animasi) {
               app.classList.add('bar-leaving');
-              ombakHeader(-1, 1600);
+              ombakHeader(-1, DURASI_OMBAK);
               headerAnimTimer = setTimeout(function () {
                 app.classList.remove('bar-leaving');
                 app.classList.add('header-collapsed', 'bar-pop');
@@ -949,10 +961,18 @@
             }
           } else {
             app.classList.remove('header-collapsed');
-            if (sudahRingkas && animasi) {
+            if (perluMuncul && animasi) {
+              var bar = document.querySelector('#app .bar');
+              if (bar) {
+                bar.style.animation = 'none';
+                bar.style.transform = 'translateY(0)';
+                void bar.offsetHeight;
+                bar.style.removeProperty('animation');
+                bar.style.removeProperty('transform');
+              }
               app.classList.add('bar-wave-in');
-              ombakHeader(1, 3200);
-              headerAnimTimer = setTimeout(function () { app.classList.remove('bar-wave-in'); }, 3250);
+              ombakHeader(1, DURASI_OMBAK);
+              headerAnimTimer = setTimeout(function () { app.classList.remove('bar-wave-in'); }, 1620);
             }
           }
           if (bottomNav) bottomNav.classList.toggle('is-compact', ringkas && !bottomNav.classList.contains('hidden'));
@@ -995,13 +1015,29 @@
           sheet.appendChild(el('p', { class: 'more-title', text: 'Menu lainnya' }));
           var lain = el('button', { type: 'button', class: 'bnav', 'aria-label': 'Menu lainnya', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
           function aturLembar(buka) {
+            if (buka === sheet.classList.contains('is-open')) return;
+            var animasi = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             sheet.classList.toggle('is-open', buka);
+            sheet.classList.remove('wave-opening');
             backdrop.classList.toggle('is-open', buka);
             sheet.setAttribute('aria-hidden', String(!buka));
             lain.setAttribute('aria-expanded', String(buka));
+            if (!animasi) { ombakTepi(sheet); return; }
+            /* Ombak yang sama dengan header: muncul (kiri ke kanan) dan keluar (kanan ke kiri). */
+            if (buka) {
+              ombakTepi(sheet, 'atas', 1, DURASI_OMBAK, 14);
+              requestAnimationFrame(function () {
+                if (sheet.classList.contains('is-open')) sheet.classList.add('wave-opening');
+              });
+            } else {
+              ombakTepi(sheet, 'atas', -1, DURASI_OMBAK, 14);
+            }
           }
+          var urutanGelombang = 0;
           lainnya.forEach(function (m) {
             var it = el('button', { type: 'button', class: 'more-item', 'data-mc': m.id });
+            it.style.setProperty('--more-wave-order', String(lainnya.length - urutanGelombang - 1));
+            urutanGelombang++;
             var ik = el('span', { class: 'more-icon' });
             ik.appendChild(ikon(IKON[m.id] || IKON.administrasi));
             it.appendChild(ik);
@@ -1012,13 +1048,12 @@
           backdrop.addEventListener('click', function () { aturLembar(false); });
           $('app').appendChild(backdrop);
           $('app').appendChild(sheet);
+          window.__rpTutupLembar = function () { aturLembar(false); };
           if (!window.__rpMoreEsc) {
             window.__rpMoreEsc = true;
             document.addEventListener('keydown', function (e) {
               var sh = $('moreSheet');
-              if (e.key === 'Escape' && sh && sh.classList.contains('is-open')) {
-                sh.classList.remove('is-open'); var bd = $('moreBackdrop'); if (bd) bd.classList.remove('is-open'); sh.setAttribute('aria-hidden', 'true');
-              }
+              if (e.key === 'Escape' && sh && sh.classList.contains('is-open') && window.__rpTutupLembar) window.__rpTutupLembar();
             });
           }
 
