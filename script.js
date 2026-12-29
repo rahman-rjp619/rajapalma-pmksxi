@@ -1553,14 +1553,21 @@
             var tgl = tanggalUnik[idx - 1];
             var tanggal = new Date(tgl + 'T00:00:00');
             var namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][tanggal.getDay()];
-            var hariLibur = tanggal.getDay() === 0 || (typeof LIBUR_NASIONAL !== 'undefined' && !!LIBUR_NASIONAL[tgl])
-            || (typeof CUTI_BERSAMA !== 'undefined' && !!CUTI_BERSAMA[tgl]);
+            var hariLibur = tanggal.getDay() === 0 || (typeof LIBUR_NASIONAL !== 'undefined' && !!LIBUR_NASIONAL[tgl]);
+            var cutiBersama = !hariLibur && typeof CUTI_BERSAMA !== 'undefined' && !!CUTI_BERSAMA[tgl];   // bukan tanggal merah: kuning
             th.setAttribute('data-tanggal-singkat', tgl.slice(8, 10) + '/' + tgl.slice(5, 7));
             th.setAttribute('data-hari', tgl.slice(8, 10));
             th.setAttribute('title', namaHari + ', ' + dmy(tgl));
             th.textContent = '';
             th.appendChild(el('span', { class: 'lembur-day-name', text: namaHari }));
             th.appendChild(el('span', { class: 'lembur-date-number', text: tgl.slice(8, 10) + '/' + tgl.slice(5, 7) }));
+            if (cutiBersama) {
+            th.setAttribute('title', namaHari + ', ' + dmy(tgl) + ' (cuti bersama)');
+            th.classList.add('lembur-cuti');
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
+              if (tr.children[idx]) tr.children[idx].classList.add('lembur-cuti');
+            });
+            }
             if (hariLibur) {
             th.classList.add('lembur-libur');
             Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {

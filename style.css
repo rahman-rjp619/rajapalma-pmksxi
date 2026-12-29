@@ -4907,3 +4907,8 @@ html, body { overflow-x: clip; }
 #isi .abs-mk .abs-kal-meta>div{flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:7px 4px;border:0;border-radius:9px;background:var(--mk-soft)}
 #isi .abs-mk .abs-kal-meta span{font-size:9px}
 #isi .abs-mk .abs-kal-meta strong{font-size:13px}
+/* Lembur: cuti bersama kuning, bukan merah */
+.lembur-matrix-wrap .tbl.lembur-matrix th.lembur-cuti{background:#ffedc7!important;color:#7a4d0b!important;border-bottom-color:#b8791d!important}
+.lembur-matrix-wrap .tbl.lembur-matrix td.lembur-cuti{background:#fff8e8!important}
+:root[data-theme="dark"] .lembur-matrix-wrap .tbl.lembur-matrix th.lembur-cuti{background:#4a3c1d!important;color:#ffd98a!important}
+:root[data-theme="dark"] .lembur-matrix-wrap .tbl.lembur-matrix td.lembur-cuti{background:#2e2818!important}
