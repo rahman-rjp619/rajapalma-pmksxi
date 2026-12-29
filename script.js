@@ -3500,6 +3500,7 @@
       var virtualCacheKey = '', virtualCache = null;
       var lemburIdx = null, lemburMuat = false, bisaLihatLembur = !!hakDari('lembur').lihat;
       var filterKat = '';                       // filter status dari kotak statistik
+      var pilihOtomatis = false;                // hari ini terpilih otomatis (bukan klik pengguna)
       var rentangData = null;                   // rentang tanggal yang benar-benar sudah dimuat
              var rosterData = [], rosterVer = 0, rosterMuat = false, rosterPromise = null;
       var JAM_ALPA_HARI_INI = 18;               // hari ini baru dihitung Alpha setelah jam ini
@@ -3533,7 +3534,13 @@
       var infoCakupan = 'Data absensi sesuai hak akses akun Anda. Hari Off produksi dan maintenance ditandai OFF (bukan Alpha).';
       var info = el('p', { class: 'sub2 abs-kal-info', text: infoCakupan });
       var peringatan = el('div', { class: 'alert hidden', role: 'alert' });
-        var wadah = el('div', { class: 'abs-kal-wrap' }, [head, stat, minggu, grid, info, peringatan, bar, detail]);
+        var legenda = el('div', { class: 'abs-mk-legend' }, [['hadir', 'Hadir'], ['izin', 'Sakit / Izin / Cuti'], ['dinas', 'Dinas luar'], ['alpa', 'Alpha'], ['anomali', 'Belum lengkap'], ['off', 'OFF Produksi'], ['nasional', 'Libur nasional'], ['bersama', 'Cuti bersama']].map(function (a) {
+        return el('span', null, [el('i', { class: a[0] }), el('span', { text: a[1] })]);
+      }));
+      var panelKalender = el('div', { class: 'abs-mk-panel abs-mk-cal' }, [head, legenda, minggu, grid, info]);
+      var judulRingkasan = el('div', { class: 'abs-mk-summary-title' });
+      var ringkasan = el('div', { class: 'abs-mk-panel abs-mk-summary' }, [judulRingkasan, stat]);
+      var wadah = el('div', { class: 'abs-kal-wrap abs-mk' }, [peringatan, panelKalender, detail, ringkasan, bar]);
       isi.appendChild(wadah); isi.appendChild(loading);
 
       /* ---------- util ---------- */
@@ -3779,6 +3786,8 @@
         if (filterKat) aksiDetail.push(btn('Hapus filter', 'kecil abs-kal-clear', function () { filterKat = ''; gambar(); }));
         detail.appendChild(el('div', { class: 'abs-kal-detail-head' }, [el('div', null, [el('span', { class: 'abs-kal-eyebrow', text: eyebrow }), el('h3', { text: labelTanggal })]), el('div', { class: 'abs-kal-detail-actions' }, aksiDetail)]));
         if (batas && batas[0] === batas[1]) {
+        var tgl = new Date(batas[0] + 'T00:00:00');
+        detail.appendChild(el('div', { class: 'abs-mk-date' }, [el('strong', { text: String(tgl.getDate()) }), el('span', { text: ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][tgl.getDay()] + ', ' + tglTeks(batas[0]) })]));
         var catatanHari = [];
         if (ketLibur(batas[0])) catatanHari.push((LIBUR_NASIONAL[batas[0]] ? 'Libur nasional: ' : '') + ketLibur(batas[0]));
         ringkasOffProduksi(batas[0]).forEach(function (r) { catatanHari.push('Off produksi: ' + r); });
@@ -3830,16 +3839,19 @@
         idx[t].forEach(function (x) {
           var k = kategori(x);
           (katTgl[t] = katTgl[t] || {})[k] = true;
-          if (!batas || dalamRentang(t, batas)) c[k]++;
+          if (!batas || pilihOtomatis || dalamRentang(t, batas)) c[k]++;
         });
         });
         var y = bulan.getFullYear(), m = bulan.getMonth(), n = new Date(y, m + 1, 0).getDate(), off = new Date(y, m, 1).getDay();
         judul.textContent = BLN[m] + ' ' + y;
         stat.innerHTML = '';
+        var sebagian = !!rentangData && rentangData.dari.slice(8) !== '01';
+        judulRingkasan.textContent = batas && !pilihOtomatis ? 'Ringkasan tanggal dipilih' : (sebagian ? 'Ringkasan 14 hari terakhir' : 'Ringkasan ' + BLN[m] + ' ' + y);
+        wadah.classList.toggle('lintas', lintas);
         [['Hadir', 'hadir'], ['Sakit / Izin / Cuti', 'izin'], ['Dinas luar', 'dinas'], ['Alpha', 'alpa'], ['Belum lengkap', 'anomali'], ['OFF Produksi', 'off']].forEach(function (a) {
         var aktif = filterKat === a[1];
         var kotak = el('button', { type: 'button', class: 'abs-kal-stat ' + a[1] + (aktif ? ' aktif' : ''), 'aria-pressed': String(aktif), title: aktif ? 'Klik untuk menghapus filter' : 'Klik untuk menyaring: ' + a[0] }, [el('strong', { text: String(c[a[1]]) }), el('span', { text: a[0] })]);
-        kotak.addEventListener('click', function () { filterKat = filterKat === a[1] ? '' : a[1]; gambar(); });
+        kotak.addEventListener('click', function () { if (pilihOtomatis) { dipilih = ''; akhirDipilih = ''; pilihOtomatis = false; } filterKat = filterKat === a[1] ? '' : a[1]; gambar(); });
         stat.appendChild(kotak);
         });
         aturPeringatan();
@@ -3861,7 +3873,13 @@
           KATEGORI.forEach(function (k) { if (jenis[k]) dots.appendChild(el('i', { class: k })); });
           b.appendChild(dots);
           }
+          var adaScan = rs.some(function (x) { return x.jamMasuk || x.jamPulang; }), tanda = '';
+          if (!adaScan && LIBUR_NASIONAL[t]) tanda = 'Libur nasional';
+          else if (!adaScan && CUTI_BERSAMA[t]) tanda = 'Cuti bersama';
+          else if (rs.length) tanda = lintas ? rs.length + ' catatan' : (kategori(rs[0]) === 'off' ? 'OFF' : labelDetailAbsensi(rs[0], kategori(rs[0])));
+          if (tanda) b.appendChild(el('small', { class: 'abs-mk-mark', text: tanda }));
           b.addEventListener('click', function () {
+          if (pilihOtomatis) { dipilih = ''; akhirDipilih = ''; pilihOtomatis = false; }
           if (!dipilih) { dipilih = t; akhirDipilih = t; }
           else if (dipilih === akhirDipilih) {
             if (t === dipilih) { dipilih = ''; akhirDipilih = ''; }
@@ -3920,8 +3938,9 @@
                  var kunci = ym(bulan), dari = kunci + '-01', sampai = kunci + '-' + p2(new Date(bulan.getFullYear(), bulan.getMonth() + 1, 0).getDate());
          var blnDari = dari, blnSampai = sampai;
          var token = ++reqId;
-         dipilih = pilihAwal || ''; akhirDipilih = dipilih; pilihAwal = '';
+         dipilih = pilihAwal || ''; akhirDipilih = dipilih; pilihAwal = ''; pilihOtomatis = false;
                  if (cacheBulanPenuh[kunci]) {
+         if (!dipilih && kunci === ym(new Date())) { dipilih = akhirDipilih = isoHari(new Date()); pilihOtomatis = true; }
          data = cache[kunci];
          rentangData = { dari: blnDari, sampai: blnSampai };
          info.textContent = infoCakupan;
@@ -3936,6 +3955,8 @@
         dari = isoHari(tanggalAwal); sampai = isoHari(hariIni);
         rentangAwal = { dari: dari, sampai: sampai };
         }
+        pilihOtomatis = !dipilih && kunci === ym(new Date());
+        if (pilihOtomatis) { dipilih = isoHari(new Date()); akhirDipilih = dipilih; }
 
           // Auto-verifikasi hanya pada pemuatan awal; saat pindah bulan hindari menunggu API tambahan.
         if (awal) {
